@@ -44,5 +44,16 @@ class BarangTemuan(models.Model):
         verbose_name = "barang temuan"
         verbose_name_plural = "barang temuan"
 
+    @property
+    def pencocokan_aktif(self):
+        """Pencocokan aktif (jika ada) untuk kebutuhan tampilan Security."""
+        from apps.pencocokan.models import Pencocokan
+
+        return (
+            self.pencocokan.filter(status=Pencocokan.Status.AKTIF)
+            .select_related("laporan")
+            .first()
+        )
+
     def __str__(self):
         return f"{self.nama_barang} — {self.get_jenis_display()}"

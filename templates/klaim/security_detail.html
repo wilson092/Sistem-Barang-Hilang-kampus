@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block judul %}Verifikasi {{ klaim.barang.nama_barang }}{% endblock %}
+{% block kelas_body %}workspace-body security-dashboard-body{% endblock %}
+
+{% block konten %}
+<a class="workspace-back" href="{% url 'daftar_klaim_security' %}">← Kembali ke daftar klaim</a>
+
+<div class="workspace-heading">
+    <div>
+        <p class="workspace-kicker">VERIFIKASI KLAIM</p>
+        <h1>{{ klaim.barang.nama_barang }}</h1>
+        <p class="workspace-lead">Periksa bukti kepemilikan sesuai jenis barang sebelum menyetujui klaim.</p>
+    </div>
+    <span class="status status-{{ klaim.status }}">{{ klaim.get_status_display }}</span>
+</div>
+
+<section class="workspace-panel security-report" aria-labelledby="laporan-heading">
+    <div class="report-row security-report-heading">
+        <div class="report-icon" aria-hidden="true">{{ klaim.laporan.nama_barang|slice:":1"|upper }}</div>
+        <div class="report-main">
+            <div class="report-title-line">
+                <h2 id="laporan-heading">Laporan kehilangan</h2>
+                <span class="status status-{{ klaim.laporan.status }}">{{ klaim.laporan.get_status_display }}</span>
+            </div>
+            <p>{{ klaim.laporan.get_jenis_display }} <span aria-hidden="true">·</span> Dilaporkan {{ klaim.laporan.dibuat_pada|date:"j F Y, H:i" }}</p>
+        </div>
+    </div>
+    <div class="security-details">
+        <div><span class="detail-label">PELAPOR</span><p>{{ klaim.laporan.pelapor.nama }} <small>· {{ klaim.laporan.pelapor.nim }}</small></p></div>
+        <div><span class="detail-label">KONTAK PELAPOR</span><p>{{ klaim.laporan.pelapor.kontak|default:"Belum diisi" }}</p></div>
+        <div><span class="detail-label">LOKASI KEHILANGAN</span><p>{{ klaim.laporan.lokasi }}</p></div>
+        <div><span class="detail-label">TANGGAL KEHILANGAN</span><p>{{ klaim.laporan.tanggal_kehilangan|date:"j F Y" }}</p></div>
+        <div class="detail-wide"><span class="detail-label">DESKRIPSI LAPORAN</span><p>{{ klaim.laporan.deskripsi }}</p></div>
+        <div class="detail-wide"><span class="detail-label">CIRI-CIRI PADA LAPORAN</span><p>{{ klaim.laporan.ciri_ciri }}</p></div>
+    </div>
+</section>
+
+<section class="workspace-panel security-report" aria-labelledby="barang-heading">
+    <div class="report-row security-report-heading">
+        <div class="report-icon" aria-hidden="true">{{ klaim.barang.nama_barang|slice:":1"|upper }}</div>
+        <div class="report-main">
+            <div class="report-title-line">
+                <h2 id="barang-heading">Barang temuan</h2>
+                <span class="status status-{{ klaim.barang.status }}">{{ klaim.barang.get_status_display }}</span>
+            </div>
+            <p>{{ klaim.barang.get_jenis_display }} <span aria-hidden="true">·</span> Ditemukan {{ klaim.barang.tanggal_ditemukan|date:"j F Y" }}</p>
+        </div>
+    </div>
+    <div class="security-details">
+        <div><span class="detail-label">LOKASI DITEMUKAN</span><p>{{ klaim.barang.lokasi_ditemukan }}</p></div>
+        <div><span class="detail-label">LOKASI PENYIMPANAN</span><p>{{ klaim.barang.lokasi_penyimpanan }}</p></div>
+        <div><span class="detail-label">PENEMU</span><p>{{ klaim.barang.nama_penemu }}{% if klaim.barang.kontak_penemu %} <small>· {{ klaim.barang.kontak_penemu }}</small>{% endif %}</p></div>
+        <div><span class="detail-label">DICATAT OLEH</span><p>{{ klaim.barang.dicatat_oleh.nama }}</p></div>
+        <div class="detail-wide"><span class="detail-label">DESKRIPSI BARANG</span><p>{{ klaim.barang.deskripsi }}</p></div>
+        {% if klaim.barang.ciri_ciri %}<div class="detail-wide"><span class="detail-label">CIRI-CIRI BARANG</span><p>{{ klaim.barang.ciri_ciri }}</p></div>{% endif %}
+    </div>
+</section>
+
+<section class="workspace-panel claim-status-panel" aria-labelledby="klaim-heading">
+    <div class="match-panel-head">
+        <div>
+            <h2 id="klaim-heading">Klaim dari mahasiswa</h2>
+            <p>Diajukan {{ klaim.dibuat_pada|date:"j F Y, H:i" }}</p>
+        </div>
+        <span class="status status-{{ klaim.status }}">{{ klaim.get_status_display }}</span>
+    </div>
+    <div class="claim-status-body">
+        <dl class="claim-meta">
+            <div><span class="detail-label">PEMOHON</span><p>{{ klaim.pemohon.nama }} <small>· {{ klaim.pemohon.nim }}</small></p></div>
+            <div><span class="detail-label">KONTAK PEMOHON</span><p>{{ klaim.pemohon.kontak|default:"Belum diisi" }}</p></div>
+            {% if klaim.hasil_verifikasi %}<div><span class="detail-label">HASIL VERIFIKASI</span><p>{{ klaim.get_hasil_verifikasi_display }}</p></div>{% endif %}
+            {% if klaim.diverifikasi_oleh %}<div><span class="detail-label">DIVERIFIKASI OLEH</span><p>{{ klaim.diverifikasi_oleh.nama }} <small>· {{ klaim.diverifikasi_pada|date:"j F Y, H:i" }}</small></p></div>{% endif %}
+            {% if klaim.catatan_verifikasi %}<div class="claim-meta-wide"><span class="detail-label">CATATAN VERIFIKASI</span><p>{{ klaim.catatan_verifikasi|linebreaksbr }}</p></div>{% endif %}
+            {% if klaim.butir_verifikasi %}<div class="claim-meta-wide"><span class="detail-label">BUTIR YANG DIPERIKSA</span><p>{{ klaim.butir_verifikasi|linebreaksbr }}</p></div>{% endif %}
+            {% if klaim.alasan_penolakan %}<div class="claim-meta-wide"><span class="detail-label">ALASAN PENOLAKAN</span><p>{{ klaim.alasan_penolakan|linebreaksbr }}</p></div>{% endif %}
+            {% if klaim.diserahkan_oleh %}<div><span class="detail-label">DISERAHKAN OLEH</span><p>{{ klaim.diserahkan_oleh.nama }}</p></div>{% endif %}
+            {% if klaim.nama_penerima %}<div><span class="detail-label">PENERIMA</span><p>{{ klaim.nama_penerima }} <small>· {{ klaim.tanggal_serah_terima|date:"j F Y" }}</small></p></div>{% endif %}
+            {% if klaim.catatan_serah_terima %}<div class="claim-meta-wide"><span class="detail-label">CATATAN SERAH TERIMA</span><p>{{ klaim.catatan_serah_terima|linebreaksbr }}</p></div>{% endif %}
+        </dl>
+        <div class="claim-proof">
+            <span class="detail-label">BUKTI KEPEMILIKAN DARI MAHASISWA</span>
+            <p>{{ klaim.bukti_kepemilikan|linebreaksbr }}</p>
+        </div>
+    </div>
+</section>
+
+{% if klaim.status == 'diajukan' %}
+<section class="workspace-panel claim-form-panel" aria-labelledby="verifikasi-heading">
+    <div class="match-panel-head">
+        <div>
+            <h2 id="verifikasi-heading">Verifikasi kepemilikan</h2>
+            <p>Periksa barang secara langsung. Centang butir yang sesuai dengan jenis {{ klaim.barang.get_jenis_display|lower }}.</p>
+        </div>
+    </div>
+    <div class="claim-form-body">
+        <div class="claim-callout claim-callout-warn">
+            <strong>Jangan meminta atau menyimpan data sensitif.</strong>
+            <p>Password, PIN, dan pola keamanan perangkat tidak boleh dicatat di sistem. Cukup catat hasil pemeriksaan fisik dan dokumen.</p>
+        </div>
+        <form class="claim-form" method="post" action="{% url 'verifikasi_klaim' klaim.pk %}">
+            {% csrf_token %}
+            <fieldset class="claim-form-field">
+                <legend>{{ form_verifikasi.hasil.label }} <span aria-hidden="true">*</span></legend>
+                <div class="claim-choice-group claim-radio-group">
+                    {% for radio in form_verifikasi.hasil %}
+                    <label class="claim-choice">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+                    {% endfor %}
+                </div>
+                {% for error in form_verifikasi.hasil.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            </fieldset>
+            <fieldset class="claim-form-field">
+                <legend>{{ form_verifikasi.butir_verifikasi.label }}</legend>
+                <div class="claim-choice-group claim-check-group">
+                    {% for checkbox in form_verifikasi.butir_verifikasi %}
+                    <label class="claim-choice">{{ checkbox.tag }}<span>{{ checkbox.choice_label }}</span></label>
+                    {% endfor %}
+                </div>
+                {% for error in form_verifikasi.butir_verifikasi.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            </fieldset>
+            <div class="claim-form-field">
+                <label for="{{ form_verifikasi.catatan_verifikasi.id_for_label }}">{{ form_verifikasi.catatan_verifikasi.label }}</label>
+                {{ form_verifikasi.catatan_verifikasi }}
+                {% for error in form_verifikasi.catatan_verifikasi.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="claim-form-field">
+                <label for="{{ form_verifikasi.alasan_penolakan.id_for_label }}">{{ form_verifikasi.alasan_penolakan.label }}</label>
+                {{ form_verifikasi.alasan_penolakan }}
+                <small>Wajib diisi jika hasil verifikasi Tidak sesuai.</small>
+                {% for error in form_verifikasi.alasan_penolakan.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="claim-form-actions">
+                <span>Hasil verifikasi akan tercatat pada riwayat klaim mahasiswa.</span>
+                <button type="submit" class="workspace-button">Simpan hasil verifikasi</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% elif klaim.status == 'disetujui' %}
+<section class="workspace-panel claim-form-panel" aria-labelledby="serah-heading">
+    <div class="match-panel-head">
+        <div>
+            <h2 id="serah-heading">Catat serah terima</h2>
+            <p>Klaim sudah disetujui. Catat penyerahan barang setelah pemilik datang ke pos Security.</p>
+        </div>
+    </div>
+    <div class="claim-form-body">
+        <form class="claim-form" method="post" action="{% url 'serah_terima_klaim' klaim.pk %}">
+            {% csrf_token %}
+            <div class="claim-form-field">
+                <label for="{{ form_serah_terima.nama_penerima.id_for_label }}">{{ form_serah_terima.nama_penerima.label }} <span aria-hidden="true">*</span></label>
+                {{ form_serah_terima.nama_penerima }}
+                {% for error in form_serah_terima.nama_penerima.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="claim-form-field">
+                <label for="{{ form_serah_terima.tanggal_serah_terima.id_for_label }}">{{ form_serah_terima.tanggal_serah_terima.label }} <span aria-hidden="true">*</span></label>
+                {{ form_serah_terima.tanggal_serah_terima }}
+                {% for error in form_serah_terima.tanggal_serah_terima.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="claim-form-field">
+                <label for="{{ form_serah_terima.catatan_serah_terima.id_for_label }}">{{ form_serah_terima.catatan_serah_terima.label }}</label>
+                {{ form_serah_terima.catatan_serah_terima }}
+                {% for error in form_serah_terima.catatan_serah_terima.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="claim-form-actions">
+                <span>Laporan akan ditandai Selesai dan barang berstatus Diserahkan.</span>
+                <button type="submit" class="workspace-button">Simpan serah terima</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% else %}
+<section class="workspace-panel claim-result-panel">
+    <div class="match-panel-head">
+        <div>
+            <h2>Hasil akhir klaim</h2>
+            <p>Riwayat verifikasi dan penyerahan barang.</p>
+        </div>
+        <span class="status status-{{ klaim.status }}">{{ klaim.get_status_display }}</span>
+    </div>
+    <div class="claim-result-body">
+        {% if klaim.status == 'ditolak' %}
+        <div class="claim-callout claim-callout-warn">
+            <strong>Klaim ditolak.</strong>
+            <p>{{ klaim.alasan_penolakan }}</p>
+            <p>Mahasiswa dapat mengajukan klaim ulang dengan bukti yang lebih kuat.</p>
+        </div>
+        {% elif klaim.status == 'diserahkan' %}
+        <div class="claim-callout claim-callout-ok">
+            <strong>Barang sudah diserahkan.</strong>
+            <p>Diterima oleh {{ klaim.nama_penerima }} pada {{ klaim.tanggal_serah_terima|date:"j F Y" }}.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+<section class="dashboard-panel claim-history-panel" aria-labelledby="riwayat-heading">
+    <div class="dashboard-panel-head">
+        <div>
+            <h2 id="riwayat-heading">Riwayat klaim laporan</h2>
+            <p>Semua pengajuan untuk laporan {{ klaim.laporan.nama_barang }}.</p>
+        </div>
+        <span class="dashboard-count">{{ riwayat|length }} pengajuan</span>
+    </div>
+    <div class="claim-history-list">
+        {% for item in riwayat %}
+        <a class="claim-history-row {% if item.pk == klaim.pk %}is-current{% endif %}" href="{% url 'detail_klaim_security' item.pk %}">
+            <div>
+                <strong>Pengajuan {{ item.dibuat_pada|date:"j F Y, H:i" }}</strong>
+                <small>{% if item.alasan_penolakan %}Ditolak: {{ item.alasan_penolakan }}{% elif item.status == 'diserahkan' %}Diserahkan {{ item.tanggal_serah_terima|date:"j F Y" }}{% else %}{{ item.get_hasil_verifikasi_display|default:"Menunggu verifikasi" }}{% endif %}</small>
+            </div>
+            <span class="status status-{{ item.status }}">{{ item.get_status_display }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

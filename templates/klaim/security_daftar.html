@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block judul %}Verifikasi Klaim{% endblock %}
+{% block kelas_body %}workspace-body security-dashboard-body{% endblock %}
+
+{% block konten %}
+<a class="workspace-back" href="{% url 'dasbor_security' %}">← Kembali ke dasbor Security</a>
+
+<div class="workspace-heading">
+    <div>
+        <p class="workspace-kicker">KLAIM &amp; SERAH TERIMA</p>
+        <h1>Verifikasi klaim</h1>
+        <p class="workspace-lead">Periksa bukti kepemilikan, catat hasil verifikasi, lalu catat serah terima barang.</p>
+    </div>
+    <span class="count-pill count-large">{{ klaim_list|length }} klaim ditampilkan</span>
+</div>
+
+<section class="claim-summary" aria-label="Ringkasan status klaim">
+    <a class="claim-summary-chip {% if not status_terpilih %}is-current{% endif %}" href="{% url 'daftar_klaim_security' %}">Semua <strong>{{ total_klaim }}</strong></a>
+    <a class="claim-summary-chip {% if status_terpilih == 'diajukan' %}is-current{% endif %}" href="{% url 'daftar_klaim_security' %}?status=diajukan">Diajukan <strong>{{ ringkasan.diajukan }}</strong></a>
+    <a class="claim-summary-chip {% if status_terpilih == 'disetujui' %}is-current{% endif %}" href="{% url 'daftar_klaim_security' %}?status=disetujui">Disetujui <strong>{{ ringkasan.disetujui }}</strong></a>
+    <a class="claim-summary-chip {% if status_terpilih == 'ditolak' %}is-current{% endif %}" href="{% url 'daftar_klaim_security' %}?status=ditolak">Ditolak <strong>{{ ringkasan.ditolak }}</strong></a>
+    <a class="claim-summary-chip {% if status_terpilih == 'diserahkan' %}is-current{% endif %}" href="{% url 'daftar_klaim_security' %}?status=diserahkan">Diserahkan <strong>{{ ringkasan.diserahkan }}</strong></a>
+</section>
+
+<form class="workspace-panel claim-filter-form" method="get">
+    <div class="claim-filter-field">
+        <label for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
+        {{ form.status }}
+    </div>
+    <button type="submit" class="workspace-button">Terapkan filter</button>
+</form>
+
+<section class="dashboard-panel claim-security-panel" aria-label="Daftar klaim">
+    <div class="dashboard-panel-head">
+        <div>
+            <h2>Daftar klaim masuk</h2>
+            <p>Klaim diajukan setelah laporan dan barang temuan dicocokkan.</p>
+        </div>
+        <span class="dashboard-count">{{ klaim_list|length }} klaim</span>
+    </div>
+    {% if klaim_list %}
+    <div class="claim-row-list">
+        {% for klaim in klaim_list %}
+        <a class="claim-row" href="{% url 'detail_klaim_security' klaim.pk %}">
+            <span class="claim-row-mark" aria-hidden="true">{{ klaim.barang.nama_barang|slice:":1"|upper }}</span>
+            <span class="claim-row-main">
+                <strong>{{ klaim.barang.nama_barang }}</strong>
+                <small>{{ klaim.laporan.nama_barang }} <span aria-hidden="true">·</span> {{ klaim.pemohon.nama }} ({{ klaim.pemohon.nim }})</small>
+                <small>Diajukan {{ klaim.dibuat_pada|date:"j F Y, H:i" }}{% if klaim.get_hasil_verifikasi_display %} <span aria-hidden="true">·</span> {{ klaim.get_hasil_verifikasi_display }}{% endif %}</small>
+            </span>
+            <span class="status status-{{ klaim.status }}">{{ klaim.get_status_display }}</span>
+            <span class="claim-row-arrow" aria-hidden="true">→</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="dashboard-empty security-empty">
+        <span class="dashboard-empty-mark" aria-hidden="true">⌕</span>
+        <h3>Belum ada klaim</h3>
+        <p>Klaim dari mahasiswa akan muncul di sini setelah barang temuan dicocokkan.</p>
+        <a class="dashboard-primary" href="{% url 'pencarian_pencocokan' %}">Buka pencarian &amp; pencocokan</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

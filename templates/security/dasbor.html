@@ -9,10 +9,14 @@
         <p class="security-side-label">MENU UTAMA</p>
         <a class="security-side-link is-current" href="{% url 'dasbor_security' %}" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dasbor</a>
         <a class="security-side-link" href="{% url 'daftar_laporan_security' %}"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Laporan kehilangan<span>{{ laporan_total }}</span></a>
+        <a class="security-side-link" href="{% url 'pencarian_pencocokan' %}"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3"/><circle cx="17" cy="12" r="3"/><path d="M11 12h3"/></svg>Pencocokan<span>{{ laporan_perlu_cocok }}</span></a>
+        <a class="security-side-link" href="{% url 'daftar_klaim_security' %}"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/><path d="m14 16 2 2 3-3"/></svg>Klaim &amp; serah terima<span>{{ klaim_perlu_verifikasi }}</span></a>
         <a class="security-side-link" href="{% url 'daftar_barang_security' %}"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1 12H5L4 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Barang temuan<span>{{ barang_total }}</span></a>
         <div class="security-side-divider"></div>
         <p class="security-side-label">AKSI CEPAT</p>
         <a class="security-side-link" href="{% url 'catat_barang' %}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Catat barang temuan</a>
+        <a class="security-side-link" href="{% url 'daftar_klaim_security' %}"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Verifikasi klaim</a>
+        <a class="security-side-link" href="{% url 'pencarian_pencocokan' %}"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Cari &amp; cocokkan</a>
     </aside>
 
     <div class="security-dashboard-main">

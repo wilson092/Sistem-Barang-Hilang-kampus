@@ -12,6 +12,7 @@ from django.utils.http import urlsafe_base64_encode
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from apps.klaim.models import Klaim
 from apps.laporan.models import LaporanKehilangan
 from apps.temuan.models import BarangTemuan
 
@@ -121,7 +122,12 @@ def dasbor_security(request):
         "barang_temuan": barang_temuan,
         "laporan_total": LaporanKehilangan.objects.count(),
         "laporan_baru": LaporanKehilangan.objects.filter(status=LaporanKehilangan.Status.DIAJUKAN).count(),
+        "laporan_perlu_cocok": LaporanKehilangan.objects.filter(
+            status__in=[LaporanKehilangan.Status.DIAJUKAN, LaporanKehilangan.Status.MENUNGGU]
+        ).count(),
         "laporan_cocok": LaporanKehilangan.objects.filter(status=LaporanKehilangan.Status.COCOK).count(),
+        "klaim_perlu_verifikasi": Klaim.objects.filter(status=Klaim.Status.DIAJUKAN).count(),
+        "klaim_siap_serah": Klaim.objects.filter(status=Klaim.Status.DISETUJUI).count(),
         "barang_total": BarangTemuan.objects.count(),
         "barang_tersimpan": BarangTemuan.objects.filter(status=BarangTemuan.Status.TERSIMPAN).count(),
         "barang_diserahkan_bulan_ini": BarangTemuan.objects.filter(

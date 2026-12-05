@@ -10,4 +10,6 @@ urlpatterns = [
     path("", include("apps.autentikasi.urls")),
     path("", include("apps.laporan.urls")),
     path("", include("apps.temuan.urls")),
+    path("", include("apps.pencocokan.urls")),
+    path("", include("apps.klaim.urls")),
 ]

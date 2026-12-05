@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block judul %}Klaim Saya{% endblock %}
+{% block kelas_body %}workspace-body dashboard-body{% endblock %}
+
+{% block konten %}
+<a class="workspace-back" href="{% url 'dasbor_mahasiswa' %}">← Kembali ke dasbor</a>
+
+<div class="workspace-heading">
+    <div>
+        <p class="workspace-kicker">KLAIM SAYA</p>
+        <h1>Klaim barang temuan</h1>
+        <p class="workspace-lead">Ajukan bukti kepemilikan dan pantau hasil verifikasi Security.</p>
+    </div>
+    <span class="count-pill count-large">{{ klaim_list|length }} klaim</span>
+</div>
+
+{% if laporan_cocok %}
+<section class="dashboard-panel claim-match-panel" aria-labelledby="cocok-heading">
+    <div class="dashboard-panel-head">
+        <div>
+            <h2 id="cocok-heading">Laporan dengan barang cocok</h2>
+            <p>Barang Anda sudah ditemukan. Buka laporan untuk mengajukan atau memantau klaim.</p>
+        </div>
+        <span class="dashboard-count">{{ laporan_cocok|length }} laporan</span>
+    </div>
+    <div class="claim-row-list">
+        {% for item in laporan_cocok %}
+        <a class="claim-row" href="{% url 'detail_klaim_mahasiswa' item.pk %}">
+            <span class="claim-row-mark" aria-hidden="true">{{ item.nama_barang|slice:":1"|upper }}</span>
+            <span class="claim-row-main">
+                <strong>{{ item.nama_barang }}</strong>
+                <small>{{ item.get_jenis_display }} <span aria-hidden="true">·</span> {{ item.lokasi }} <span aria-hidden="true">·</span> {{ item.tanggal_kehilangan|date:"j M Y" }}</small>
+            </span>
+            <span class="dashboard-status status-{{ item.status }}">{{ item.get_status_display }}</span>
+            <span class="claim-row-arrow" aria-hidden="true">→</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="security-report-list" aria-label="Daftar klaim">
+    {% if klaim_list %}
+        {% for klaim in klaim_list %}
+        <article class="workspace-panel security-report">
+            <div class="report-row security-report-heading">
+                <div class="report-icon" aria-hidden="true">{{ klaim.barang.nama_barang|slice:":1"|upper }}</div>
+                <div class="report-main">
+                    <div class="report-title-line">
+                        <h2>{{ klaim.barang.nama_barang }}</h2>
+                        <span class="status status-{{ klaim.status }}">{{ klaim.get_status_display }}</span>
+                    </div>
+                    <p>Laporan {{ klaim.laporan.nama_barang }} <span aria-hidden="true">·</span> Diajukan {{ klaim.dibuat_pada|date:"j F Y, H:i" }}</p>
+                </div>
+                <a class="workspace-button edit-item-button" href="{% url 'detail_klaim_mahasiswa' klaim.laporan.pk %}">Lihat klaim</a>
+            </div>
+            <div class="security-details">
+                <div><span class="detail-label">STATUS VERIFIKASI</span><p>{{ klaim.get_hasil_verifikasi_display|default:"Menunggu verifikasi Security" }}</p></div>
+                <div><span class="detail-label">TANGGAL VERIFIKASI</span><p>{{ klaim.diverifikasi_pada|date:"j F Y, H:i"|default:"Belum diverifikasi" }}</p></div>
+                {% if klaim.status == 'ditolak' %}<div class="detail-wide"><span class="detail-label">ALASAN PENOLAKAN</span><p>{{ klaim.alasan_penolakan }}</p></div>{% endif %}
+                {% if klaim.status == 'diserahkan' %}<div class="detail-wide"><span class="detail-label">SERAH TERIMA</span><p>{{ klaim.tanggal_serah_terima|date:"j F Y" }} · diterima {{ klaim.nama_penerima }}</p></div>{% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    {% else %}
+    <div class="workspace-panel empty-state">
+        <span class="empty-symbol" aria-hidden="true">⌕</span>
+        <h2>Belum ada klaim</h2>
+        <p>Klaim dapat diajukan setelah Security mencocokkan laporan Anda dengan barang temuan.</p>
+        <a class="workspace-button" href="{% url 'dasbor_mahasiswa' %}">Kembali ke dasbor</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

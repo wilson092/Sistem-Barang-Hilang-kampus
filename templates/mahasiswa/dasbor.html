@@ -27,7 +27,7 @@
                     {% elif item.jenis == 'dokumen' %}<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 13h5"/></svg>
                     {% else %}<svg viewBox="0 0 24 24"><path d="m8 4 4 2 4-2 5 4-3 4-2-1v9H8v-9l-2 1-3-4 5-4Z"/></svg>{% endif %}
                 </span>
-                <div class="dashboard-report-main"><div class="dashboard-report-title"><h3>{{ item.nama_barang }}</h3><span class="dashboard-status status-{{ item.status }}">{{ item.get_status_display }}</span></div><p>{{ item.get_jenis_display }} <span>·</span> {{ item.lokasi }}</p><small>{{ item.tanggal_kehilangan|date:"j F Y" }}{% if item.foto %} <span>·</span> Foto terlampir{% endif %}</small></div>
+                <div class="dashboard-report-main"><div class="dashboard-report-title"><h3>{{ item.nama_barang }}</h3><span class="dashboard-status status-{{ item.status }}">{{ item.get_status_display }}</span></div><p>{{ item.get_jenis_display }} <span>·</span> {{ item.lokasi }}</p><small>{{ item.tanggal_kehilangan|date:"j F Y" }}{% if item.foto %} <span>·</span> Foto terlampir{% endif %}</small>{% if item.status == 'cocok' %}<a class="dashboard-claim-link" href="{% url 'detail_klaim_mahasiswa' item.pk %}">Klaim barang <span aria-hidden="true">→</span></a>{% endif %}</div>
                 <time class="dashboard-report-date" datetime="{{ item.dibuat_pada|date:'c' }}">{{ item.dibuat_pada|date:"j M Y" }}</time>
             </article>
             {% endfor %}

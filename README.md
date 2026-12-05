@@ -20,7 +20,7 @@ Sistem ini membantu mahasiswa dalam melaporkan kehilangan dan mengajukan klaim b
 
 ## 2. Status Pengembangan
 
-Pengembangan sistem dilakukan secara inkremental dalam enam iterasi berdasarkan dokumen BRD, PRD, dan SRS.
+Pengembangan sistem dilakukan secara inkremental dalam enam iterasi berdasarkan dokumen BRD, PRD, dan SRS. Saat ini iterasi 1 sampai 4 sudah selesai, sedangkan iterasi 5 dan 6 masih direncanakan.
 
 ### Iterasi 1: Fondasi dan Autentikasi (Selesai)
 
@@ -36,7 +36,7 @@ Fitur yang dikembangkan:
 
 **Pengujian:** 30 pengujian otomatis berhasil dijalankan menggunakan Django Test. Alur login juga telah diuji melalui browser.
 
-### Iterasi 2: Modul Pelaporan Kehilangan (Mahasiswa)
+### Iterasi 2: Modul Pelaporan Kehilangan (Mahasiswa) (Selesai)
 
 **Cakupan:** FR-04 sampai FR-07.
 
@@ -55,34 +55,42 @@ Fitur yang dikembangkan:
 - Fitur pengubahan data dan pembaruan status barang temuan (Tersimpan, Dalam proses, dan Diserahkan).
 - Halaman daftar barang temuan untuk mahasiswa yang hanya menampilkan informasi non-sensitif; kontak penemu, ciri rinci, dan lokasi penyimpanan hanya dapat dilihat Security.
 
-### Iterasi 4: Modul Pencarian dan Pencocokan (Security)
+### Iterasi 4: Modul Pencarian dan Pencocokan (Security) (Selesai)
 
 **Cakupan:** FR-11 sampai FR-14.
 
 Fitur yang dikembangkan:
-- Pencarian barang temuan berdasarkan kata kunci, jenis, lokasi, atau tanggal.
+- Pencarian barang temuan berdasarkan kata kunci, jenis, lokasi, atau tanggal ditemukan.
 - Antarmuka pencocokan laporan kehilangan dengan barang temuan secara manual oleh Security.
-- Status laporan menjadi Menunggu apabila belum ditemukan kecocokan.
-- Pencocokan ulang dapat dilakukan ketika terdapat barang temuan baru.
-- Informasi kontak pemilik laporan ditampilkan kepada Security ketika ditemukan kecocokan.
+- Status laporan menjadi Menunggu apabila Security menandai bahwa belum ditemukan kecocokan.
+- Status laporan berubah menjadi Cocok dan status barang menjadi Dalam proses setelah pencocokan disimpan.
+- Pencocokan ulang dapat dilakukan ketika terdapat barang temuan baru; pencocokan lama dibatalkan tanpa menghapus riwayat.
+- Informasi kontak pemilik laporan ditampilkan kepada Security setelah pencocokan dikonfirmasi.
+- Setiap pencocokan, pembatalan, dan perubahan status laporan dicatat pada log aktivitas.
 
-### Iterasi 5: Modul Klaim dan Verifikasi (Mahasiswa dan Security)
+**Pengujian:** 13 pengujian otomatis untuk modul pencocokan; total 49 pengujian berhasil dijalankan.
+
+### Iterasi 5: Modul Klaim dan Verifikasi (Mahasiswa dan Security) (Selesai)
 
 **Cakupan:** FR-15 sampai FR-19.
 
 Fitur yang dikembangkan:
-- Pengajuan klaim oleh mahasiswa terhadap barang temuan yang cocok.
-- Antarmuka verifikasi bukti kepemilikan oleh Security sesuai jenis barang.
-- Pencatatan hasil verifikasi dengan status Sesuai atau Tidak Sesuai.
-- Penolakan klaim disertai alasan.
-- Kesempatan bagi mahasiswa untuk mengajukan klaim ulang.
-- Pencatatan serah terima barang dan riwayat pengembalian.
+- Pengajuan klaim oleh mahasiswa terhadap barang temuan yang sudah dicocokkan oleh Security.
+- Antarmuka verifikasi bukti kepemilikan oleh Security dengan butir pemeriksaan yang menyesuaikan jenis barang.
+- Pencatatan hasil verifikasi dengan status Sesuai atau Tidak Sesuai beserta catatan pemeriksaan.
+- Penolakan klaim wajib disertai alasan yang ditampilkan kepada mahasiswa.
+- Klaim yang ditolak tetap tersimpan sebagai riwayat dan mahasiswa dapat mengajukan klaim ulang.
+- Pencatatan serah terima barang; laporan menjadi Selesai dan barang menjadi Diserahkan.
+- Pembatalan pencocokan diblokir selama masih ada klaim aktif atau barang sudah diserahkan.
+- Validasi agar password, PIN, atau pola keamanan tidak pernah disimpan sebagai bukti kepemilikan.
 
-### Iterasi 6: Penyempurnaan UI/UX, Log Aktivitas, dan UAT
+**Pengujian:** 22 pengujian otomatis untuk modul klaim; total 71 pengujian berhasil dijalankan.
+
+### Iterasi 6: Penyempurnaan UI/UX, Log Aktivitas, dan UAT (Rencana)
 
 **Cakupan:** NF-01 sampai NF-13 dan pengujian UAT (BO-05).
 
-Fitur dan aktivitas yang dikembangkan:
+Fitur dan aktivitas yang direncanakan:
 - Implementasi landing page final menggunakan Swiss-Grid Layout.
 - Penyempurnaan tampilan responsif untuk perangkat mobile (minimal 360px) dan desktop.
 - Pengembangan modul log aktivitas untuk Security dan Admin.

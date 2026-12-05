@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block judul %}Cocokkan {{ laporan.nama_barang }}{% endblock %}
+{% block kelas_body %}workspace-body security-dashboard-body{% endblock %}
+
+{% block konten %}
+<a class="workspace-back" href="{% url 'pencarian_pencocokan' %}">← Kembali ke pencarian &amp; pencocokan</a>
+
+<div class="workspace-heading">
+    <div>
+        <p class="workspace-kicker">PENCOCOKAN LAPORAN</p>
+        <h1>{{ laporan.nama_barang }}</h1>
+        <p class="workspace-lead">Cocokkan laporan ini dengan satu barang temuan yang sesuai.</p>
+    </div>
+    <span class="status status-{{ laporan.status }}">{{ laporan.get_status_display }}</span>
+</div>
+
+<section class="workspace-panel security-report" aria-labelledby="laporan-heading">
+    <div class="report-row security-report-heading">
+        <div class="report-icon" aria-hidden="true">{{ laporan.nama_barang|slice:":1"|upper }}</div>
+        <div class="report-main">
+            <div class="report-title-line">
+                <h2 id="laporan-heading">{{ laporan.nama_barang }}</h2>
+                <span class="status status-{{ laporan.status }}">{{ laporan.get_status_display }}</span>
+            </div>
+            <p>{{ laporan.get_jenis_display }} <span aria-hidden="true">·</span> Dilaporkan {{ laporan.dibuat_pada|date:"j F Y, H:i" }}</p>
+        </div>
+    </div>
+    <div class="security-details">
+        <div><span class="detail-label">PELAPOR</span><p>{{ laporan.pelapor.nama }} <small>· {{ laporan.pelapor.nim }}</small></p></div>
+        <div><span class="detail-label">LOKASI KEHILANGAN</span><p>{{ laporan.lokasi }}</p></div>
+        <div><span class="detail-label">TANGGAL KEHILANGAN</span><p>{{ laporan.tanggal_kehilangan|date:"j F Y" }}</p></div>
+        <div><span class="detail-label">JENIS BARANG</span><p>{{ laporan.get_jenis_display }}</p></div>
+        <div class="detail-wide"><span class="detail-label">DESKRIPSI</span><p>{{ laporan.deskripsi }}</p></div>
+        <div class="detail-wide"><span class="detail-label">CIRI-CIRI BARANG</span><p>{{ laporan.ciri_ciri }}</p></div>
+    </div>
+    {% if laporan.foto %}<a class="photo-link" href="{% url 'foto_laporan' laporan.pk %}" target="_blank" rel="noopener">Lihat foto terlampir <span aria-hidden="true">↗</span></a>{% endif %}
+</section>
+
+{% if pencocokan_aktif %}
+<section class="workspace-panel match-confirmed" aria-labelledby="cocok-heading">
+    <div class="match-panel-head">
+        <div>
+            <h2 id="cocok-heading">Pencocokan aktif</h2>
+            <p>Laporan dan barang temuan berikut sudah dihubungkan oleh Security.</p>
+        </div>
+        <span class="match-badge match-badge-ok">Tercocokkan</span>
+    </div>
+    <div class="match-confirmed-body">
+        <div class="match-pair">
+            <div class="match-pair-side">
+                <span class="detail-label">LAPORAN KEHILANGAN</span>
+                <strong>{{ pencocokan_aktif.laporan.nama_barang }}</strong>
+                <small>{{ pencocokan_aktif.laporan.get_jenis_display }} · {{ pencocokan_aktif.laporan.lokasi }}</small>
+            </div>
+            <span class="match-pair-arrow" aria-hidden="true">↔</span>
+            <div class="match-pair-side">
+                <span class="detail-label">BARANG TEMUAN</span>
+                <strong>{{ pencocokan_aktif.barang.nama_barang }}</strong>
+                <small>{{ pencocokan_aktif.barang.get_jenis_display }} · {{ pencocokan_aktif.barang.lokasi_penyimpanan }}</small>
+            </div>
+        </div>
+
+        <dl class="match-meta">
+            <div><dt>DICOCOKKAN OLEH</dt><dd>{{ pencocokan_aktif.dicocokkan_oleh.nama }}</dd></div>
+            <div><dt>WAKTU PENCOCOKAN</dt><dd>{{ pencocokan_aktif.dibuat_pada|date:"j F Y, H:i" }}</dd></div>
+            {% if pencocokan_aktif.catatan %}<div class="match-meta-wide"><dt>CATATAN</dt><dd>{{ pencocokan_aktif.catatan }}</dd></div>{% endif %}
+        </dl>
+
+        <div class="contact-card match-contact" aria-label="Kontak pemilik laporan">
+            <p class="dashboard-eyebrow">KONTAK PEMILIK</p>
+            <strong>{{ pencocokan_aktif.laporan.pelapor.nama }}</strong>
+            <p>NIM {{ pencocokan_aktif.laporan.pelapor.nim }} · {{ pencocokan_aktif.laporan.pelapor.kontak|default:"Kontak belum diisi" }}</p>
+            <small>Hubungi pemilik untuk mengarahkan proses pengambilan barang.</small>
+        </div>
+
+        <form class="match-cancel" method="post" action="{% url 'batalkan_pencocokan' laporan.pk %}">
+            {% csrf_token %}
+            <div class="match-field">
+                <label for="alasan-pencocokan-ulang">Alasan pencocokan ulang <span class="optional-label">Opsional</span></label>
+                <input id="alasan-pencocokan-ulang" type="text" name="alasan" maxlength="200" placeholder="Contoh: ada barang temuan baru yang lebih sesuai.">
+            </div>
+            <button type="submit" class="match-secondary-button">Batalkan &amp; cari ulang</button>
+        </form>
+    </div>
+</section>
+{% elif laporan.status == 'selesai' %}
+<div class="workspace-panel empty-state">
+    <span class="empty-symbol" aria-hidden="true">✓</span>
+    <h2>Laporan sudah selesai</h2>
+    <p>Laporan ini tidak dapat dicocokkan lagi karena prosesnya sudah selesai.</p>
+</div>
+{% else %}
+<form class="workspace-panel match-search-panel" method="get" role="search">
+    <div class="match-panel-head">
+        <div>
+            <h2>Cari barang temuan yang cocok</h2>
+            <p>Gunakan kata kunci, jenis, lokasi, atau tanggal untuk mempersempit pilihan.</p>
+        </div>
+        <span class="dashboard-count">{{ kandidat|length }} kandidat</span>
+    </div>
+    <div class="match-filter-grid">
+        <div class="match-field match-field-keyword">
+            <label for="{{ form_pencarian.q.id_for_label }}">{{ form_pencarian.q.label }}</label>
+            {{ form_pencarian.q }}
+        </div>
+        <div class="match-field">
+            <label for="{{ form_pencarian.jenis.id_for_label }}">{{ form_pencarian.jenis.label }}</label>
+            {{ form_pencarian.jenis }}
+        </div>
+        <div class="match-field">
+            <label for="{{ form_pencarian.lokasi.id_for_label }}">{{ form_pencarian.lokasi.label }}</label>
+            {{ form_pencarian.lokasi }}
+        </div>
+        <div class="match-field">
+            <label for="{{ form_pencarian.tanggal.id_for_label }}">{{ form_pencarian.tanggal.label }}</label>
+            {{ form_pencarian.tanggal }}
+            {% for error in form_pencarian.tanggal.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+    </div>
+    <div class="match-filter-actions">
+        <span>{{ kandidat|length }} barang temuan tersedia</span>
+        <div>
+            <a class="match-reset" href="{% url 'detail_pencocokan' laporan.pk %}">Reset filter</a>
+            <button type="submit" class="workspace-button">Cari barang</button>
+        </div>
+    </div>
+</form>
+
+{% if kandidat %}
+<form class="match-candidate-form" method="post" action="{% url 'cocokkan_barang' laporan.pk %}">
+    {% csrf_token %}
+    <div class="match-results">
+        {% for barang in kandidat %}
+        <article class="workspace-panel match-card">
+            <div class="match-card-head">
+                <div class="report-icon" aria-hidden="true">{{ barang.nama_barang|slice:":1"|upper }}</div>
+                <div class="report-main">
+                    <div class="report-title-line">
+                        <h2>{{ barang.nama_barang }}</h2>
+                        <span class="status status-{{ barang.status }}">{{ barang.get_status_display }}</span>
+                    </div>
+                    <p>{{ barang.get_jenis_display }} <span aria-hidden="true">·</span> Ditemukan {{ barang.tanggal_ditemukan|date:"j F Y" }}</p>
+                </div>
+                <button type="submit" name="barang_id" value="{{ barang.pk }}" class="workspace-button match-pick-button">Cocokkan barang ini</button>
+            </div>
+            <div class="match-card-details">
+                <div><span class="detail-label">LOKASI DITEMUKAN</span><p>{{ barang.lokasi_ditemukan }}</p></div>
+                <div><span class="detail-label">LOKASI PENYIMPANAN</span><p>{{ barang.lokasi_penyimpanan }}</p></div>
+                <div><span class="detail-label">PENEMU</span><p>{{ barang.nama_penemu }}{% if barang.kontak_penemu %} <small>· {{ barang.kontak_penemu }}</small>{% endif %}</p></div>
+                <div class="detail-wide"><span class="detail-label">DESKRIPSI</span><p>{{ barang.deskripsi }}</p></div>
+                {% if barang.ciri_ciri %}<div class="detail-wide"><span class="detail-label">CIRI-CIRI</span><p>{{ barang.ciri_ciri }}</p></div>{% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    <div class="match-candidate-note">
+        <label for="{{ form_pencocokan.catatan.id_for_label }}">{{ form_pencocokan.catatan.label }} <span class="optional-label">Opsional</span></label>
+        {{ form_pencocokan.catatan }}
+        <small>Catatan disimpan bersama pencocokan dan tercatat di log aktivitas.</small>
+    </div>
+</form>
+{% else %}
+<div class="workspace-panel empty-state">
+    <span class="empty-symbol" aria-hidden="true">⌕</span>
+    <h2>Tidak ada kandidat barang temuan</h2>
+    <p>Semua barang yang sesuai sudah dicocokkan atau belum ada barang temuan yang cocok.</p>
+</div>
+{% endif %}
+
+<div class="match-wait-panel">
+    <div>
+        <strong>Belum ada barang yang cocok?</strong>
+        <p>Tandai laporan berstatus Menunggu agar tetap dipantau ketika ada barang temuan baru.</p>
+    </div>
+    <form method="post" action="{% url 'tandai_belum_cocok' laporan.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="match-secondary-button">Tandai belum ditemukan</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}
