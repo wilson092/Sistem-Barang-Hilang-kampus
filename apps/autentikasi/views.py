@@ -107,7 +107,9 @@ def dasbor(request):
 @peran_wajib(Pengguna.Peran.MAHASISWA)
 def dasbor_mahasiswa(request):
     laporan = LaporanKehilangan.objects.filter(pelapor=request.user)
-    laporan_aktif = laporan.exclude(status=LaporanKehilangan.Status.SELESAI).count()
+    laporan_aktif = laporan.exclude(
+        status__in=[LaporanKehilangan.Status.SELESAI, LaporanKehilangan.Status.DIAMBIL]
+    ).count()
     return render(request, "mahasiswa/dasbor.html", {"laporan": laporan, "laporan_aktif": laporan_aktif})
 
 
@@ -130,6 +132,12 @@ def dasbor_security(request):
         "klaim_siap_serah": Klaim.objects.filter(status=Klaim.Status.DISETUJUI).count(),
         "barang_total": BarangTemuan.objects.count(),
         "barang_tersimpan": BarangTemuan.objects.filter(status=BarangTemuan.Status.TERSIMPAN).count(),
+        "barang_dikembalikan_total": (
+            BarangTemuan.objects.filter(status=BarangTemuan.Status.DISERAHKAN).count()
+            + LaporanKehilangan.objects.filter(
+                status__in=[LaporanKehilangan.Status.DIAMBIL, LaporanKehilangan.Status.SELESAI]
+            ).count()
+        ),
         "barang_diserahkan_bulan_ini": BarangTemuan.objects.filter(
             status=BarangTemuan.Status.DISERAHKAN,
             diperbarui_pada__date__gte=awal_bulan,

@@ -6,7 +6,7 @@ from apps.autentikasi.models import Pengguna
 KATA_SANDI_CONTOH = "Password123"
 
 AKUN = [
-    ("security1", "Petugas Security 1", "9000001", Pengguna.Peran.SECURITY, "security1@example.test"),
+    ("security1", "Petugas Security 1", "   ", Pengguna.Peran.SECURITY, "security1@example.test"),
     ("security2", "Petugas Security 2", "9000002", Pengguna.Peran.SECURITY, "security2@example.test"),
     ("mahasiswa1", "Mahasiswa Contoh 1", "8000001", Pengguna.Peran.MAHASISWA, "mahasiswa1@example.test"),
     ("mahasiswa2", "Mahasiswa Contoh 2", "8000002", Pengguna.Peran.MAHASISWA, "mahasiswa2@example.test"),

@@ -15,6 +15,8 @@ class LaporanKehilangan(models.Model):
         DIAJUKAN = "diajukan", "Diajukan"
         MENUNGGU = "menunggu", "Menunggu"
         COCOK = "cocok", "Cocok"
+        MENUNGGU_DIAMBIL = "menunggu_diambil", "Menunggu diambil"
+        DIAMBIL = "diambil", "Diambil"
         SELESAI = "selesai", "Selesai"
 
     pelapor = models.ForeignKey(

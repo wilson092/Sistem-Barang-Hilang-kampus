@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block judul %}Barang Dikembalikan{% endblock %}
+
+{% block konten %}
+<a class="workspace-back" href="{% url 'dasbor_security' %}">← Kembali ke dasbor Security</a>
+<div class="workspace-heading">
+    <div>
+        <p class="workspace-kicker">RIWAYAT PENGEMBALIAN</p>
+        <h1>Barang yang sudah dikembalikan</h1>
+        <p class="workspace-lead">Daftar laporan yang sudah diambil pemiliknya dan barang temuan yang telah diserahkan.</p>
+    </div>
+    <span class="count-pill count-large">{{ total_dikembalikan }} barang</span>
+</div>
+
+{% if laporan_list %}
+<section class="security-report-list" aria-label="Laporan sudah diambil">
+    {% for item in laporan_list %}
+    <article class="workspace-panel security-report">
+        <div class="report-row security-report-heading">
+            <div class="report-icon" aria-hidden="true">{{ item.nama_barang|slice:":1"|upper }}</div>
+            <div class="report-main">
+                <div class="report-title-line">
+                    <h2>{{ item.nama_barang }}</h2>
+                    <span class="status status-{{ item.status }}">{{ item.get_status_display }}</span>
+                </div>
+                <p>{{ item.get_jenis_display }} <span aria-hidden="true">·</span> Laporan #{{ item.pk }} <span aria-hidden="true">·</span> {{ item.dibuat_pada|date:"j F Y" }}</p>
+            </div>
+        </div>
+        <div class="security-details">
+            <div><span class="detail-label">PEMILIK / PELAPOR</span><p>{{ item.pelapor.nama }} <small>· {{ item.pelapor.nim }}</small></p></div>
+            <div><span class="detail-label">LOKASI KEHILANGAN</span><p>{{ item.lokasi }}</p></div>
+            <div><span class="detail-label">TANGGAL KEHILANGAN</span><p>{{ item.tanggal_kehilangan|date:"j F Y" }}</p></div>
+            <div class="detail-wide"><span class="detail-label">CIRI-CIRI BARANG</span><p>{{ item.ciri_ciri }}</p></div>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+{% endif %}
+
+{% if barang_list %}
+<section class="security-report-list" aria-label="Barang temuan diserahkan">
+    {% for barang in barang_list %}
+    <article class="workspace-panel security-report">
+        <div class="report-row security-report-heading">
+            <div class="report-icon" aria-hidden="true">{{ barang.nama_barang|slice:":1"|upper }}</div>
+            <div class="report-main">
+                <div class="report-title-line">
+                    <h2>{{ barang.nama_barang }}</h2>
+                    <span class="status status-{{ barang.status }}">{{ barang.get_status_display }}</span>
+                </div>
+                <p>{{ barang.get_jenis_display }} <span aria-hidden="true">·</span> Ditemukan {{ barang.tanggal_ditemukan|date:"j F Y" }}</p>
+            </div>
+            <a class="workspace-button edit-item-button" href="{% url 'ubah_barang' barang.pk %}">Lihat data</a>
+        </div>
+        <div class="security-details">
+            <div><span class="detail-label">LOKASI DITEMUKAN</span><p>{{ barang.lokasi_ditemukan }}</p></div>
+            <div><span class="detail-label">PENEMU</span><p>{{ barang.nama_penemu }}</p></div>
+            <div><span class="detail-label">DICATAT OLEH</span><p>{{ barang.dicatat_oleh.nama }}</p></div>
+            <div class="detail-wide"><span class="detail-label">DESKRIPSI</span><p>{{ barang.deskripsi }}</p></div>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+{% endif %}
+
+{% if not laporan_list and not barang_list %}
+<div class="workspace-panel empty-state">
+    <span class="empty-symbol" aria-hidden="true">✓</span>
+    <h2>Belum ada barang yang dikembalikan</h2>
+    <p>Barang dari laporan yang sudah diambil mahasiswa atau barang temuan yang telah diserahkan akan tampil di sini.</p>
+    <a class="workspace-button" href="{% url 'daftar_laporan_security' %}">Lihat laporan masuk</a>
+</div>
+{% endif %}
+{% endblock %}

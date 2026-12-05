@@ -74,6 +74,22 @@
             <small>Hubungi pemilik untuk mengarahkan proses pengambilan barang.</small>
         </div>
 
+        {% if laporan.status == 'cocok' %}
+        <form class="match-ready-form" method="post" action="{% url 'tandai_menunggu_diambil' laporan.pk %}">
+            {% csrf_token %}
+            <div>
+                <strong>Barang sudah dipastikan cocok?</strong>
+                <p>Tandai siap diambil agar mahasiswa mendapat pemberitahuan di dasbornya.</p>
+            </div>
+            <button type="submit" class="workspace-button">Tandai menunggu diambil</button>
+        </form>
+        {% elif laporan.status == 'menunggu_diambil' %}
+        <div class="match-ready-notice"><strong>Menunggu diambil</strong><p>Mahasiswa sudah diberi tahu bahwa barang siap diambil di Pos Security.</p></div>
+        {% elif laporan.status == 'diambil' %}
+        <div class="match-ready-notice"><strong>Barang sudah diambil</strong><p>Mahasiswa telah mengonfirmasi pengambilan barang.</p></div>
+        {% endif %}
+
+        {% if laporan.status == 'cocok' %}
         <form class="match-cancel" method="post" action="{% url 'batalkan_pencocokan' laporan.pk %}">
             {% csrf_token %}
             <div class="match-field">
@@ -82,6 +98,7 @@
             </div>
             <button type="submit" class="match-secondary-button">Batalkan &amp; cari ulang</button>
         </form>
+        {% endif %}
     </div>
 </section>
 {% elif laporan.status == 'selesai' %}

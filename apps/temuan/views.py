@@ -5,6 +5,7 @@ from django.views.decorators.http import require_http_methods
 from apps.autentikasi.decorators import peran_wajib
 from apps.autentikasi.models import Pengguna
 from apps.autentikasi.services import catat
+from apps.laporan.models import LaporanKehilangan
 
 from .forms import BarangTemuanForm
 from .models import BarangTemuan
@@ -51,13 +52,21 @@ def daftar_security(request):
     return render(request, "temuan/security.html", {"barang_list": barang})
 
 
-@peran_wajib(Pengguna.Peran.MAHASISWA)
-def daftar_mahasiswa(request):
-    barang = BarangTemuan.objects.defer(
-        "nama_penemu",
-        "kontak_penemu",
-        "lokasi_penyimpanan",
-        "ciri_ciri",
-        "dicatat_oleh",
+@peran_wajib(Pengguna.Peran.SECURITY)
+def daftar_dikembalikan(request):
+    """Daftar barang temuan yang sudah diserahkan dan laporan yang sudah diambil."""
+    barang_list = BarangTemuan.objects.filter(
+        status=BarangTemuan.Status.DISERAHKAN
+    ).select_related("dicatat_oleh")
+    laporan_list = LaporanKehilangan.objects.filter(
+        status__in=[LaporanKehilangan.Status.DIAMBIL, LaporanKehilangan.Status.SELESAI]
+    ).select_related("pelapor")
+    return render(
+        request,
+        "temuan/dikembalikan.html",
+        {
+            "barang_list": barang_list,
+            "laporan_list": laporan_list,
+            "total_dikembalikan": barang_list.count() + laporan_list.count(),
+        },
     )
-    return render(request, "temuan/mahasiswa.html", {"barang_list": barang})

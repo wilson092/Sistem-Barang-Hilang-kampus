@@ -10,7 +10,7 @@
     <h1>Laporan Anda sudah diterima.</h1>
     <p class="success-copy">Security akan meninjau laporan Anda. Status bisa dipantau dari dasbor mahasiswa.</p>
     <div class="success-summary"><div><span class="review-label">NOMOR LAPORAN</span><strong>#{{ laporan.pk }}</strong></div><span class="status status-diajukan">{{ laporan.get_status_display }}</span></div>
-    <div class="success-actions"><a class="workspace-button" href="{% url 'dasbor_mahasiswa' %}">Lihat laporan saya <span aria-hidden="true">→</span></a><a class="success-secondary" href="{% url 'daftar_barang_mahasiswa' %}">Lihat daftar barang temuan</a></div>
+    <div class="success-actions"><a class="workspace-button" href="{% url 'dasbor_mahasiswa' %}">Lihat laporan saya <span aria-hidden="true">→</span></a></div>
 </section>
 <script src="{% static 'js/laporan-wizard.js' %}" defer></script>
 {% endblock %}
