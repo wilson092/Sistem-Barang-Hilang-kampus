@@ -13,7 +13,12 @@ SECRET_KEY = os.environ.get(
     "dev-only-ganti-saat-deployment-8f3k2j5h1g9d7s6a4p0q",
 )
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
-ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+
+# Menambahkan dukungan subdomain .pythonanywhere.com secara otomatis
+ALLOWED_HOSTS = os.environ.get(
+    "DJANGO_ALLOWED_HOSTS",
+    "127.0.0.1,localhost,.pythonanywhere.com"
+).split(",")
 
 # --- Aplikasi: satu app per modul (NF-13) -----------------------------------
 INSTALLED_APPS = [
@@ -103,14 +108,19 @@ TIME_ZONE = "Asia/Jakarta"
 USE_I18N = True
 USE_TZ = True
 
-# --- Berkas statis ----------------------------------------------------------
-STATIC_URL = "static/"
+# --- Berkas statis & Media --------------------------------------------------
+STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # NF-03: HTTPS. Aktifkan di deployment (di belakang server yang sudah ber-HTTPS):
 if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_SSL_REDIRECT = True
