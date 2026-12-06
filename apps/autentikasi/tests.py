@@ -8,7 +8,7 @@ from unittest import mock
 
 from django.contrib.auth.tokens import default_token_generator
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.encoding import force_bytes
@@ -47,8 +47,13 @@ class LoginTest(TestCase):
     @mock.patch("google.oauth2.id_token.verify_oauth2_token")
     def test_google_membuat_akun_dengan_nim_dari_email_kampus(self, verify_token, post_token):
         from django.test import override_settings
-        with override_settings(GOOGLE_OAUTH_CLIENT_ID="client-id", GOOGLE_OAUTH_CLIENT_SECRET="secret"):
+        redirect_uri = "https://navavis.pythonanywhere.com/login/google/callback/"
+        with override_settings(
+            GOOGLE_OAUTH_CLIENT_ID="client-id", GOOGLE_OAUTH_CLIENT_SECRET="secret",
+            GOOGLE_OAUTH_REDIRECT_URI=redirect_uri,
+        ):
             response = self.client.get(reverse("google_login"))
+            self.assertIn("redirect_uri=https%3A%2F%2Fnavavis.pythonanywhere.com%2Flogin%2Fgoogle%2Fcallback%2F", response["Location"])
             state = self.client.session["google_oauth_state"]
             post_token.return_value = mock.Mock(
                 json=lambda: {"id_token": "signed-token"}, raise_for_status=lambda: None
@@ -60,6 +65,7 @@ class LoginTest(TestCase):
             response = self.client.get(reverse("google_callback"), {"state": state, "code": "code"})
 
         self.assertRedirects(response, reverse("dasbor"), fetch_redirect_response=False)
+        self.assertEqual(post_token.call_args.kwargs["data"]["redirect_uri"], redirect_uri)
         user = Pengguna.objects.get(nim="20240801022")
         self.assertEqual(user.nama, "Fabian")
         self.assertTrue(user.has_usable_password() is False)
@@ -70,25 +76,33 @@ class LoginTest(TestCase):
     def test_google_meminta_nim_jika_email_tidak_memuat_nim(self, verify_token, post_token):
         from django.test import override_settings
 
+        csrf_client = Client(enforce_csrf_checks=True)
         with override_settings(GOOGLE_OAUTH_CLIENT_ID="client-id", GOOGLE_OAUTH_CLIENT_SECRET="secret"):
-            self.client.get(reverse("google_login"))
-            state = self.client.session["google_oauth_state"]
+            csrf_client.get(reverse("google_login"))
+            state = csrf_client.session["google_oauth_state"]
             post_token.return_value = mock.Mock(
                 json=lambda: {"id_token": "signed-token"}, raise_for_status=lambda: None
             )
             verify_token.return_value = {
-                "sub": "google-sub-2", "email": "fabian@esaunggul.ac.id",
+                "sub": "google-sub-2", "email": "wilsonfabian6218@student.esaunggul.ac.id",
                 "email_verified": True, "hd": "esaunggul.ac.id", "name": "Fabian",
             }
-            response = self.client.get(reverse("google_callback"), {"state": state, "code": "code"})
+            response = csrf_client.get(reverse("google_callback"), {"state": state, "code": "code"})
 
         self.assertRedirects(response, reverse("nim_google"), fetch_redirect_response=False)
-        response = self.client.post(reverse("nim_google"), {"nim": "not-a-number"})
+        response = csrf_client.get(reverse("nim_google"))
+        self.assertEqual(response.status_code, 200)
+        csrf_token = response.cookies["csrftoken"].value
+        response = csrf_client.post(reverse("nim_google"), {"nim": "not-a-number", "csrfmiddlewaretoken": csrf_token})
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Pengguna.objects.filter(nim="not-a-number").exists())
-        response = self.client.post(reverse("nim_google"), {"nim": "20240801024"})
+        response = csrf_client.post(
+            reverse("nim_google"), {"nim": "20240801024", "csrfmiddlewaretoken": csrf_token},
+            secure=True,
+        )
         self.assertRedirects(response, reverse("dasbor"), fetch_redirect_response=False)
         self.assertEqual(Pengguna.objects.get(nim="20240801024").nama, "Fabian")
+        self.assertEqual(Pengguna.objects.get(nim="20240801024").kontak, "wilsonfabian6218@student.esaunggul.ac.id")
 
     @mock.patch("apps.autentikasi.views.requests.post")
     @mock.patch("google.oauth2.id_token.verify_oauth2_token")
@@ -109,6 +123,8 @@ class LoginTest(TestCase):
 
         self.assertRedirects(response, reverse("login"), fetch_redirect_response=False)
         self.assertEqual(Pengguna.objects.count(), 0)
+        response = self.client.get(reverse("login"))
+        self.assertContains(response, "Gunakan akun Google kampus")
 
     def test_mahasiswa_masuk_ke_dasbor_mahasiswa(self):
         user = buat_pengguna("mhs")
