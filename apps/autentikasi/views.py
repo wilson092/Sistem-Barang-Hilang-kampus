@@ -1,3 +1,7 @@
+import hashlib
+import secrets
+import requests
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout
@@ -17,11 +21,13 @@ from apps.laporan.models import LaporanKehilangan
 from apps.temuan.models import BarangTemuan
 
 from .decorators import peran_wajib
-from .forms import LoginForm, LupaPasswordForm, RegistrasiForm
+from .forms import GoogleNimForm, LoginForm, LupaPasswordForm, RegistrasiForm
 from .models import MAKS_GAGAL_LOGIN, Pengguna
 from .services import catat
 
 PESAN_LOGIN_SALAH = "NIM atau kata sandi salah."
+GOOGLE_STATE_SESSION_KEY = "google_oauth_state"
+GOOGLE_PROFILE_SESSION_KEY = "google_oauth_profile"
 
 
 def landing(request):
@@ -65,6 +71,151 @@ def login_view(request):
             return redirect("dasbor")
 
     return render(request, "autentikasi/login.html", {"form": form})
+
+
+def google_login(request):
+    """Mulai OAuth Google dengan state acak dan validasi callback di server."""
+    if request.user.is_authenticated:
+        return redirect("dasbor")
+    if not settings.GOOGLE_OAUTH_CLIENT_ID or not settings.GOOGLE_OAUTH_CLIENT_SECRET:
+        messages.error(request, "Login Google belum dikonfigurasi oleh pengelola aplikasi.")
+        return redirect("login")
+
+    state = secrets.token_urlsafe(32)
+    request.session[GOOGLE_STATE_SESSION_KEY] = state
+    params = {
+        "client_id": settings.GOOGLE_OAUTH_CLIENT_ID,
+        "redirect_uri": settings.GOOGLE_OAUTH_REDIRECT_URI,
+        "response_type": "code",
+        "scope": "openid email profile",
+        "state": state,
+        "hd": settings.GOOGLE_OAUTH_ALLOWED_DOMAIN,
+        "prompt": "select_account",
+    }
+    from urllib.parse import urlencode
+    return redirect("https://accounts.google.com/o/oauth2/v2/auth?" + urlencode(params))
+
+
+def google_callback(request):
+    """Tukar authorization code, validasi token Google, lalu buat/masuk akun mahasiswa."""
+    from google.auth.transport.requests import Request as GoogleRequest
+    from google.oauth2 import id_token
+    expected_state = request.session.pop(GOOGLE_STATE_SESSION_KEY, None)
+    if not expected_state or not secrets.compare_digest(expected_state, request.GET.get("state", "")):
+        messages.error(request, "Sesi login Google tidak valid. Silakan coba lagi.")
+        return redirect("login")
+    if request.GET.get("error") or not request.GET.get("code"):
+        messages.error(request, "Login Google dibatalkan atau gagal.")
+        return redirect("login")
+
+    try:
+        token_response = requests.post(
+            "https://oauth2.googleapis.com/token",
+            data={
+                "code": request.GET["code"],
+                "client_id": settings.GOOGLE_OAUTH_CLIENT_ID,
+                "client_secret": settings.GOOGLE_OAUTH_CLIENT_SECRET,
+                "redirect_uri": settings.GOOGLE_OAUTH_REDIRECT_URI,
+                "grant_type": "authorization_code",
+            },
+            timeout=10,
+        )
+        token_response.raise_for_status()
+        token_data = token_response.json()
+        claims = id_token.verify_oauth2_token(
+            token_data["id_token"], GoogleRequest(), settings.GOOGLE_OAUTH_CLIENT_ID
+        )
+    except Exception:
+        messages.error(request, "Google tidak dapat memverifikasi login. Silakan coba lagi.")
+        return redirect("login")
+
+    email = (claims.get("email") or "").strip().lower()
+    domain = email.rpartition("@")[2]
+    if not claims.get("email_verified") or domain != settings.GOOGLE_OAUTH_ALLOWED_DOMAIN:
+        catat(request, None, "login_google_ditolak", "Email kampus tidak terverifikasi/diizinkan", username=email)
+        messages.error(request, "Gunakan akun Google kampus @esaunggul.ac.id yang sudah terverifikasi.")
+        return redirect("login")
+    hosted_domain = claims.get("hd")
+    if hosted_domain and hosted_domain != settings.GOOGLE_OAUTH_ALLOWED_DOMAIN:
+        messages.error(request, "Google tidak mengonfirmasi bahwa akun dikelola oleh domain kampus.")
+        return redirect("login")
+
+    nim_kandidat = email.partition("@")[0]
+    nim = nim_kandidat if nim_kandidat.isdigit() else ""
+    # Google subject adalah identifier stabil; email/nama dapat berubah.
+    username_google = "google_" + hashlib.sha256(claims["sub"].encode()).hexdigest()[:40]
+    pengguna_google = Pengguna.objects.filter(username=username_google).first()
+    if pengguna_google:
+        if not pengguna_google.is_active or not pengguna_google.is_mahasiswa:
+            messages.error(request, "Akun ini tidak diizinkan masuk melalui Google.")
+            return redirect("login")
+        pengguna_google.kontak = email
+        pengguna_google.nama = (claims.get("name") or pengguna_google.nama)[:100]
+        pengguna_google.save(update_fields=["kontak", "nama"])
+        login(request, pengguna_google)
+        catat(request, pengguna_google, "login_google")
+        return redirect("dasbor")
+
+    if nim:
+        user = Pengguna.objects.filter(nim=nim).first()
+        if user:
+            # Hindari mengaitkan identitas Google ke akun Security atau akun dengan email lain.
+            if not user.is_mahasiswa or (user.kontak and user.kontak.lower() != email):
+                messages.error(request, "NIM sudah terkait dengan akun lain. Hubungi pengelola aplikasi.")
+                return redirect("login")
+            user.username = username_google
+            user.kontak = email
+            user.nama = (claims.get("name") or user.nama)[:100]
+            user.set_unusable_password()
+            user.save(update_fields=["username", "kontak", "nama", "password"])
+            login(request, user)
+            catat(request, user, "akun_google_ditautkan")
+            return redirect("dasbor")
+    else:
+        request.session[GOOGLE_PROFILE_SESSION_KEY] = {
+            "sub": claims["sub"], "email": email, "name": (claims.get("name") or "Mahasiswa")[:100]
+        }
+        return redirect("nim_google")
+
+    # Buat akun baru untuk akun kampus yang belum memiliki akun lokal.
+    user = Pengguna.objects.create_user(
+        username=username_google,
+        password=secrets.token_urlsafe(32),
+        nama=(claims.get("name") or "Mahasiswa")[:100],
+        nim=nim,
+        kontak=email,
+        role=Pengguna.Peran.MAHASISWA,
+    )
+    user.set_unusable_password()
+    user.save(update_fields=["password"])
+    login(request, user)
+    catat(request, user, "registrasi_google")
+    return redirect("dasbor")
+
+
+def google_nim(request):
+    """Minta NIM saat email kampus tidak memuat NIM, setelah Google terverifikasi."""
+    profile = request.session.get(GOOGLE_PROFILE_SESSION_KEY)
+    if not profile:
+        return redirect("login")
+    form = GoogleNimForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        username_google = "google_" + hashlib.sha256(profile["sub"].encode()).hexdigest()[:40]
+        user = Pengguna.objects.create_user(
+            username=username_google,
+            password=secrets.token_urlsafe(32),
+            nama=profile["name"],
+            nim=form.cleaned_data["nim"],
+            kontak=profile["email"],
+            role=Pengguna.Peran.MAHASISWA,
+        )
+        user.set_unusable_password()
+        user.save(update_fields=["password"])
+        request.session.pop(GOOGLE_PROFILE_SESSION_KEY, None)
+        login(request, user)
+        catat(request, user, "registrasi_google")
+        return redirect("dasbor")
+    return render(request, "autentikasi/google_nim.html", {"form": form})
 
 
 def registrasi(request):

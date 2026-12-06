@@ -153,7 +153,24 @@ venv\Scripts\activate
 python manage.py runserver
 ```
 
-### 3.4 Catatan Pengembangan
+### 3.4 Login Google kampus (opsional)
+
+Login Google menerima akun terverifikasi dengan domain `@esaunggul.ac.id`. Jika alamat email berisi NIM numerik sebelum `@`, NIM diisi otomatis; jika tidak, mahasiswa diminta mengisi NIM saat pertama kali masuk. Nama profil Google dipakai sebagai nama mahasiswa.
+
+1. Buat OAuth Client ID bertipe **Web application** di Google Cloud Console dan aktifkan Google Identity/OAuth.
+2. Tambahkan Authorized redirect URI `http://127.0.0.1:8000/login/google/callback/`.
+3. Pasang kredensial di environment terminal sebelum menjalankan server (jangan commit rahasia):
+
+```bat
+set GOOGLE_OAUTH_CLIENT_ID=client-id-dari-google
+set GOOGLE_OAUTH_CLIENT_SECRET=client-secret-dari-google
+set GOOGLE_OAUTH_REDIRECT_URI=http://127.0.0.1:8000/login/google/callback/
+venv\Scripts\python.exe manage.py runserver
+```
+
+Saat deployment, gunakan HTTPS dan daftarkan URL callback deployment yang sama persis di Google Cloud Console. Alur Google lokal belum dapat dipakai sebelum kredensial OAuth tersebut tersedia.
+
+### 3.5 Catatan Pengembangan
 
 - Jika perintah `venv\Scripts\activate` ditolak oleh PowerShell, gunakan Command Prompt (CMD) atau jalankan perintah berikut satu kali:
 

@@ -41,6 +41,74 @@ class LoginTest(TestCase):
         self.assertContains(response, "Masuk")
         self.assertContains(response, "Lupa kata sandi?")
         self.assertContains(response, reverse("lupa_password"))
+        self.assertContains(response, reverse("google_login"))
+
+    @mock.patch("apps.autentikasi.views.requests.post")
+    @mock.patch("google.oauth2.id_token.verify_oauth2_token")
+    def test_google_membuat_akun_dengan_nim_dari_email_kampus(self, verify_token, post_token):
+        from django.test import override_settings
+        with override_settings(GOOGLE_OAUTH_CLIENT_ID="client-id", GOOGLE_OAUTH_CLIENT_SECRET="secret"):
+            response = self.client.get(reverse("google_login"))
+            state = self.client.session["google_oauth_state"]
+            post_token.return_value = mock.Mock(
+                json=lambda: {"id_token": "signed-token"}, raise_for_status=lambda: None
+            )
+            verify_token.return_value = {
+                "sub": "google-sub-1", "email": "20240801022@esaunggul.ac.id",
+                "email_verified": True, "hd": "esaunggul.ac.id", "name": "Fabian",
+            }
+            response = self.client.get(reverse("google_callback"), {"state": state, "code": "code"})
+
+        self.assertRedirects(response, reverse("dasbor"), fetch_redirect_response=False)
+        user = Pengguna.objects.get(nim="20240801022")
+        self.assertEqual(user.nama, "Fabian")
+        self.assertTrue(user.has_usable_password() is False)
+        self.assertEqual(user.role, Pengguna.Peran.MAHASISWA)
+
+    @mock.patch("apps.autentikasi.views.requests.post")
+    @mock.patch("google.oauth2.id_token.verify_oauth2_token")
+    def test_google_meminta_nim_jika_email_tidak_memuat_nim(self, verify_token, post_token):
+        from django.test import override_settings
+
+        with override_settings(GOOGLE_OAUTH_CLIENT_ID="client-id", GOOGLE_OAUTH_CLIENT_SECRET="secret"):
+            self.client.get(reverse("google_login"))
+            state = self.client.session["google_oauth_state"]
+            post_token.return_value = mock.Mock(
+                json=lambda: {"id_token": "signed-token"}, raise_for_status=lambda: None
+            )
+            verify_token.return_value = {
+                "sub": "google-sub-2", "email": "fabian@esaunggul.ac.id",
+                "email_verified": True, "hd": "esaunggul.ac.id", "name": "Fabian",
+            }
+            response = self.client.get(reverse("google_callback"), {"state": state, "code": "code"})
+
+        self.assertRedirects(response, reverse("nim_google"), fetch_redirect_response=False)
+        response = self.client.post(reverse("nim_google"), {"nim": "not-a-number"})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Pengguna.objects.filter(nim="not-a-number").exists())
+        response = self.client.post(reverse("nim_google"), {"nim": "20240801024"})
+        self.assertRedirects(response, reverse("dasbor"), fetch_redirect_response=False)
+        self.assertEqual(Pengguna.objects.get(nim="20240801024").nama, "Fabian")
+
+    @mock.patch("apps.autentikasi.views.requests.post")
+    @mock.patch("google.oauth2.id_token.verify_oauth2_token")
+    def test_google_menolak_email_domain_lain(self, verify_token, post_token):
+        from django.test import override_settings
+
+        with override_settings(GOOGLE_OAUTH_CLIENT_ID="client-id", GOOGLE_OAUTH_CLIENT_SECRET="secret"):
+            self.client.get(reverse("google_login"))
+            state = self.client.session["google_oauth_state"]
+            post_token.return_value = mock.Mock(
+                json=lambda: {"id_token": "signed-token"}, raise_for_status=lambda: None
+            )
+            verify_token.return_value = {
+                "sub": "google-sub-3", "email": "someone@gmail.com",
+                "email_verified": True, "hd": "gmail.com", "name": "Someone",
+            }
+            response = self.client.get(reverse("google_callback"), {"state": state, "code": "code"})
+
+        self.assertRedirects(response, reverse("login"), fetch_redirect_response=False)
+        self.assertEqual(Pengguna.objects.count(), 0)
 
     def test_mahasiswa_masuk_ke_dasbor_mahasiswa(self):
         user = buat_pengguna("mhs")
