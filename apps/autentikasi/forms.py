@@ -18,21 +18,6 @@ class LoginForm(forms.Form):
     )
 
 
-class GoogleNimForm(forms.Form):
-    nim = forms.CharField(
-        max_length=30,
-        label="NIM",
-        error_messages={"required": "NIM wajib diisi."},
-        widget=forms.TextInput(attrs={"autocomplete": "username", "inputmode": "numeric", "autofocus": True}),
-    )
-
-    def clean_nim(self):
-        nim = self.cleaned_data["nim"].strip()
-        if not nim.isdigit():
-            raise forms.ValidationError("NIM hanya boleh berisi angka.")
-        if Pengguna.objects.filter(nim=nim).exists():
-            raise forms.ValidationError("NIM sudah terdaftar pada akun lain.")
-        return nim
 class LupaPasswordForm(forms.Form):
     nim = forms.CharField(
         max_length=30,

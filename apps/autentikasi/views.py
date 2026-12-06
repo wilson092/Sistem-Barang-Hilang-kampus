@@ -21,13 +21,12 @@ from apps.laporan.models import LaporanKehilangan
 from apps.temuan.models import BarangTemuan
 
 from .decorators import peran_wajib
-from .forms import GoogleNimForm, LoginForm, LupaPasswordForm, RegistrasiForm
+from .forms import LoginForm, LupaPasswordForm, RegistrasiForm
 from .models import MAKS_GAGAL_LOGIN, Pengguna
 from .services import catat
 
 PESAN_LOGIN_SALAH = "NIM atau kata sandi salah."
 GOOGLE_STATE_SESSION_KEY = "google_oauth_state"
-GOOGLE_PROFILE_SESSION_KEY = "google_oauth_profile"
 
 
 def landing(request):
@@ -143,8 +142,11 @@ def google_callback(request):
         messages.error(request, "Google tidak mengonfirmasi bahwa akun dikelola oleh domain kampus.")
         return redirect("login")
 
-    nim_kandidat = email.partition("@")[0]
-    nim = nim_kandidat if nim_kandidat.isdigit() else ""
+    # Student email biasanya memuat NIM di bagian akhir prefix, misalnya
+    # wilsonfabian6218@student.esaunggul.ac.id -> NIM 6218.
+    nim_prefix = email.partition("@")[0]
+    nim_digits = "".join(character for character in nim_prefix if character.isdigit())
+    nim = nim_digits
     # Google subject adalah identifier stabil; email/nama dapat berubah.
     username_google = "google_" + hashlib.sha256(claims["sub"].encode()).hexdigest()[:40]
     pengguna_google = Pengguna.objects.filter(username=username_google).first()
@@ -174,11 +176,9 @@ def google_callback(request):
             login(request, user)
             catat(request, user, "akun_google_ditautkan")
             return redirect("dasbor")
-    else:
-        request.session[GOOGLE_PROFILE_SESSION_KEY] = {
-            "sub": claims["sub"], "email": email, "name": (claims.get("name") or "Mahasiswa")[:100]
-        }
-        return redirect("nim_google")
+    elif not nim:
+        messages.error(request, "Email kampus tidak memuat NIM yang dapat dikenali. Hubungi pengelola aplikasi.")
+        return redirect("login")
 
     # Buat akun baru untuk akun kampus yang belum memiliki akun lokal.
     user = Pengguna.objects.create_user(
@@ -194,31 +194,6 @@ def google_callback(request):
     login(request, user)
     catat(request, user, "registrasi_google")
     return redirect("dasbor")
-
-
-def google_nim(request):
-    """Minta NIM saat email kampus tidak memuat NIM, setelah Google terverifikasi."""
-    profile = request.session.get(GOOGLE_PROFILE_SESSION_KEY)
-    if not profile:
-        return redirect("login")
-    form = GoogleNimForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        username_google = "google_" + hashlib.sha256(profile["sub"].encode()).hexdigest()[:40]
-        user = Pengguna.objects.create_user(
-            username=username_google,
-            password=secrets.token_urlsafe(32),
-            nama=profile["name"],
-            nim=form.cleaned_data["nim"],
-            kontak=profile["email"],
-            role=Pengguna.Peran.MAHASISWA,
-        )
-        user.set_unusable_password()
-        user.save(update_fields=["password"])
-        request.session.pop(GOOGLE_PROFILE_SESSION_KEY, None)
-        login(request, user)
-        catat(request, user, "registrasi_google")
-        return redirect("dasbor")
-    return render(request, "autentikasi/google_nim.html", {"form": form})
 
 
 def registrasi(request):
