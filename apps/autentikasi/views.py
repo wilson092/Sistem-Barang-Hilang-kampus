@@ -130,13 +130,16 @@ def google_callback(request):
         return redirect("login")
 
     email = (claims.get("email") or "").strip().lower()
-    domain = email.rpartition("@")[2]
-    if not claims.get("email_verified") or domain != settings.GOOGLE_OAUTH_ALLOWED_DOMAIN:
+    domain_diizinkan = email.endswith(("@esaunggul.ac.id", "@student.esaunggul.ac.id"))
+    if not claims.get("email_verified") or not domain_diizinkan:
         catat(request, None, "login_google_ditolak", "Email kampus tidak terverifikasi/diizinkan", username=email)
-        messages.error(request, "Gunakan akun Google kampus @esaunggul.ac.id yang sudah terverifikasi.")
+        messages.error(
+            request,
+            "Gunakan akun Google kampus @esaunggul.ac.id atau @student.esaunggul.ac.id yang sudah terverifikasi.",
+        )
         return redirect("login")
     hosted_domain = claims.get("hd")
-    if hosted_domain and hosted_domain != settings.GOOGLE_OAUTH_ALLOWED_DOMAIN:
+    if hosted_domain and hosted_domain not in {"esaunggul.ac.id", "student.esaunggul.ac.id"}:
         messages.error(request, "Google tidak mengonfirmasi bahwa akun dikelola oleh domain kampus.")
         return redirect("login")
 

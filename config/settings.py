@@ -78,11 +78,11 @@ AUTH_USER_MODEL = "autentikasi.Pengguna"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dasbor"
 LOGOUT_REDIRECT_URL = "login"
-GOOGLE_OAUTH_CLIENT_ID = os.environ.get("GOOGLE_OAUTH_CLIENT_ID", "")
-GOOGLE_OAUTH_CLIENT_SECRET = os.environ.get("GOOGLE_OAUTH_CLIENT_SECRET", "")
+GOOGLE_OAUTH_CLIENT_ID = os.environ.get("GOOGLE_OAUTH_CLIENT_ID", "").strip()
+GOOGLE_OAUTH_CLIENT_SECRET = os.environ.get("GOOGLE_OAUTH_CLIENT_SECRET", "").strip()
 GOOGLE_OAUTH_REDIRECT_URI = os.environ.get(
     "GOOGLE_OAUTH_REDIRECT_URI", "http://127.0.0.1:8000/login/google/callback/"
-)
+).strip()
 GOOGLE_OAUTH_ALLOWED_DOMAIN = "esaunggul.ac.id"
 GOOGLE_OAUTH_TESTING = os.environ.get("GOOGLE_OAUTH_TESTING", "0") == "1"
 
