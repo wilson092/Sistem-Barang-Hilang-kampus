@@ -34,6 +34,17 @@
         <div class="detail-wide"><span class="detail-label">DESKRIPSI LAPORAN</span><p>{{ klaim.laporan.deskripsi }}</p></div>
         <div class="detail-wide"><span class="detail-label">CIRI-CIRI PADA LAPORAN</span><p>{{ klaim.laporan.ciri_ciri }}</p></div>
     </div>
+    {% if klaim.laporan.foto %}
+    <div class="inline-photo-card inline-photo-security">
+        <button type="button" class="photo-thumb-trigger" data-photo-viewer data-photo-src="{% url 'foto_laporan' klaim.laporan.pk %}" data-photo-title="Foto Laporan: {{ klaim.laporan.nama_barang }}">
+            <img src="{% url 'foto_laporan' klaim.laporan.pk %}" alt="Foto {{ klaim.laporan.nama_barang }}">
+        </button>
+        <div class="inline-photo-meta">
+            <strong>Foto lampiran pelapor</strong>
+            <small>Klik untuk melihat ukuran penuh tanpa mengunduh.</small>
+        </div>
+    </div>
+    {% endif %}
 </section>
 
 <section class="workspace-panel security-report" aria-labelledby="barang-heading">
@@ -55,6 +66,17 @@
         <div class="detail-wide"><span class="detail-label">DESKRIPSI BARANG</span><p>{{ klaim.barang.deskripsi }}</p></div>
         {% if klaim.barang.ciri_ciri %}<div class="detail-wide"><span class="detail-label">CIRI-CIRI BARANG</span><p>{{ klaim.barang.ciri_ciri }}</p></div>{% endif %}
     </div>
+    {% if klaim.barang.foto %}
+    <div class="inline-photo-card inline-photo-security">
+        <button type="button" class="photo-thumb-trigger" data-photo-viewer data-photo-src="{% url 'foto_temuan' klaim.barang.pk %}" data-photo-title="Foto Barang Temuan: {{ klaim.barang.nama_barang }}">
+            <img src="{% url 'foto_temuan' klaim.barang.pk %}" alt="Foto {{ klaim.barang.nama_barang }}">
+        </button>
+        <div class="inline-photo-meta">
+            <strong>Foto barang temuan</strong>
+            <small>Klik untuk melihat ukuran penuh tanpa mengunduh.</small>
+        </div>
+    </div>
+    {% endif %}
 </section>
 
 <section class="workspace-panel claim-status-panel" aria-labelledby="klaim-heading">

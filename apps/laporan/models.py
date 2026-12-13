@@ -52,3 +52,45 @@ class LaporanKehilangan(models.Model):
 
     def __str__(self):
         return f"{self.nama_barang} — {self.pelapor.nama}"
+
+
+class RiwayatLaporan(models.Model):
+    """Catatan timeline prosedur real-time untuk setiap perubahan tahap laporan kehilangan."""
+
+    class Tahap(models.TextChoices):
+        DIBUAT = "dibuat", "Laporan diajukan"
+        MENUNGGU = "ditinjau_menunggu", "Ditinjau & menunggu temuan"
+        DICOCOKKAN = "dicocokkan", "Dicocokkan dengan barang temuan"
+        PENCOCOKAN_DIBATALKAN = "pencocokan_dibatalkan", "Pencocokan dibatalkan"
+        KLAIM_DIAJUKAN = "klaim_diajukan", "Klaim kepemilikan diajukan"
+        KLAIM_DISETUJUI = "klaim_disetujui", "Klaim disetujui Security"
+        KLAIM_DITOLAK = "klaim_ditolak", "Klaim ditolak"
+        SIAP_DIAMBIL = "siap_diambil", "Siap diambil di Pos Security"
+        DIAMBIL = "diambil", "Dikonfirmasi sudah diambil"
+        SERAH_TERIMA = "serah_terima", "Serah terima dicatat & selesai"
+
+    laporan = models.ForeignKey(
+        LaporanKehilangan,
+        on_delete=models.CASCADE,
+        related_name="riwayat_prosedur",
+    )
+    tahap = models.CharField(max_length=32, choices=Tahap.choices, db_index=True)
+    judul = models.CharField(max_length=140)
+    keterangan = models.TextField(max_length=600, blank=True)
+    aktor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="riwayat_laporan_dibuat",
+    )
+    dibuat_pada = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        db_table = "riwayat_laporan"
+        ordering = ["-dibuat_pada", "-id"]
+        verbose_name = "riwayat prosedur laporan"
+        verbose_name_plural = "riwayat prosedur laporan"
+
+    def __str__(self):
+        return f"#{self.laporan_id} · {self.judul}"

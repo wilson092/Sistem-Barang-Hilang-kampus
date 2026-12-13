@@ -6,6 +6,24 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
+def _muat_env_lokal(path_env):
+    """Muat variabel dari berkas .env lokal bila belum ada di os.environ."""
+    if not path_env.is_file():
+        return
+    for baris in path_env.read_text(encoding="utf-8").splitlines():
+        baris = baris.strip()
+        if not baris or baris.startswith("#") or "=" not in baris:
+            continue
+        kunci, nilai = baris.split("=", 1)
+        kunci = kunci.strip()
+        nilai = nilai.strip().strip('"').strip("'")
+        if kunci:
+            os.environ.setdefault(kunci, nilai)
+
+
+_muat_env_lokal(BASE_DIR / ".env")
+
 # --- Keamanan dasar ---------------------------------------------------------
 # GANTI SECRET_KEY dan set DEBUG=False saat deployment (lihat README).
 SECRET_KEY = os.environ.get(
@@ -58,6 +76,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.autentikasi.context_processors.waktu_kampus",
             ],
         },
     },

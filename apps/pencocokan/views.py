@@ -6,6 +6,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from apps.autentikasi.decorators import peran_wajib
 from apps.autentikasi.models import Pengguna
 from apps.laporan.models import LaporanKehilangan
+from apps.laporan.services import bangun_timeline_laporan
 from apps.temuan.models import BarangTemuan
 
 from .forms import PencarianBarangForm, PencocokanForm
@@ -77,6 +78,7 @@ def detail_laporan(request, pk):
         {
             "laporan": laporan,
             "pencocokan_aktif": pencocokan_aktif,
+            "timeline": bangun_timeline_laporan(laporan, untuk_security=True),
             "form_pencarian": form_pencarian,
             "kandidat": kandidat,
             "form_pencocokan": PencocokanForm(),

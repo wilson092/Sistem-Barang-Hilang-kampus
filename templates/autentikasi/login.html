@@ -10,6 +10,7 @@
         <span class="auth-symbol" aria-hidden="true">↗</span>
         <p class="auth-kicker">Selamat datang kembali</p>
         <h1>Masuk ke akun Anda</h1>
+        <p>Pantau laporan kehilangan, pencocokan barang, dan klaim secara real-time.</p>
     </div>
 
     {% if form.non_field_errors %}
@@ -29,8 +30,19 @@
         <button type="submit" class="btn auth-submit">Masuk <span aria-hidden="true">→</span></button>
     </form>
 
-    <div class="auth-switch" style="margin-top: 16px;">atau</div>
-    <a class="btn auth-submit" style="display:block;text-align:center;text-decoration:none;margin-top:12px;" href="{% url 'google_login' %}">Masuk dengan Google</a>
+    <div class="auth-divider" role="separator"><span>atau</span></div>
 
+    <div class="auth-oauth-box">
+        <a class="auth-google-btn" href="{% url 'google_login' %}">
+            <svg class="auth-google-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.26-.96 2.33-2.04 3.04l3.3 2.56c1.92-1.77 3.04-4.38 3.04-7.49 0-.72-.06-1.41-.19-2.01H12z"/>
+                <path fill="#4285F4" d="M12 22c2.75 0 5.06-.91 6.75-2.46l-3.3-2.56c-.91.61-2.08.98-3.45.98-2.65 0-4.9-1.79-5.7-4.2H2.89v2.64A10 10 0 0 0 12 22z"/>
+                <path fill="#FBBC05" d="M6.3 13.76a6 6 0 0 1 0-3.52V7.6H2.89a10 10 0 0 0 0 8.8l3.41-2.64z"/>
+                <path fill="#34A853" d="M12 6.04c1.5 0 2.84.52 3.9 1.53l2.92-2.92C17.05 2.99 14.74 2 12 2a10 10 0 0 0-9.11 5.6l3.41 2.64c.8-2.41 3.05-4.2 5.7-4.2z"/>
+            </svg>
+            <span>Masuk dengan Google</span>
+        </a>
+        <p class="auth-oauth-note">Khusus akun kampus <strong>@esaunggul.ac.id</strong> atau <strong>@student.esaunggul.ac.id</strong></p>
+    </div>
 </section>
 {% endblock %}

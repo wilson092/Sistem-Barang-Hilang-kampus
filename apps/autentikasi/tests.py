@@ -94,13 +94,16 @@ class LoginTest(TestCase):
         self.assertEqual(response.status_code, 200)
         csrf_token = response.cookies["csrftoken"].value
         response = csrf_client.post(
-            reverse("nim_google"), {"nim": "20240801024", "csrfmiddlewaretoken": csrf_token}, secure=True
+            reverse("nim_google"),
+            {"nim": "20240801024", "csrfmiddlewaretoken": csrf_token},
+            secure=True,
+            HTTP_REFERER="https://testserver" + reverse("nim_google"),
         )
         self.assertRedirects(response, reverse("dasbor"), fetch_redirect_response=False)
         user = Pengguna.objects.get(nim="20240801024")
         self.assertEqual(user.nama, "Fabian")
         self.assertEqual(user.kontak, "wilsonfabian6218@student.esaunggul.ac.id")
-        self.assertEqual(int(self.client.session["_auth_user_id"]), user.pk)
+        self.assertEqual(int(csrf_client.session["_auth_user_id"]), user.pk)
 
     @mock.patch("apps.autentikasi.views.requests.post")
     @mock.patch("google.oauth2.id_token.verify_oauth2_token")

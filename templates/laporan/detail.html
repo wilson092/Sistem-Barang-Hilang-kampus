@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block judul %}Timeline {{ laporan.nama_barang }}{% endblock %}
+{% block kelas_body %}workspace-body dashboard-body{% endblock %}
+
+{% block konten %}
+<a class="workspace-back" href="{% url 'dasbor_mahasiswa' %}">← Kembali ke dasbor</a>
+
+<div class="timeline-page-shell" data-realtime-timeline data-timeline-url="{% url 'timeline_laporan_json' laporan.pk %}" data-initial-signature="{{ timeline.status }}|{{ timeline.event_count }}|{{ timeline.claim_summary.status|default:'' }}">
+    <div class="workspace-heading">
+        <div>
+            <p class="workspace-kicker">TIMELINE PROSEDUR REAL-TIME · LAPORAN #{{ laporan.pk }}</p>
+            <h1>{{ laporan.nama_barang }}</h1>
+            <p class="workspace-lead">{{ laporan.get_jenis_display }} · Hilang di {{ laporan.lokasi }} pada {{ laporan.tanggal_kehilangan|date:"j F Y" }}</p>
+        </div>
+        <div class="timeline-head-status">
+            <span class="status status-{{ timeline.status }}" data-timeline-status>{{ timeline.status_display }}</span>
+            <div class="realtime-sync-pill">
+                <span class="live-clock-dot" aria-hidden="true"></span>
+                <span data-timeline-sync>Live · Terakhir sinkron {{ waktu_server_label }}</span>
+                <button type="button" class="realtime-refresh-btn" data-timeline-refresh>Segarkan</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info realtime-live-notice" data-timeline-notice hidden role="status" aria-live="polite"></div>
+
+    <section class="workspace-panel timeline-procedure-panel" aria-labelledby="prosedur-heading">
+        <div class="dashboard-panel-head">
+            <div>
+                <h2 id="prosedur-heading">Progres prosedur penanganan</h2>
+                <p>Status diperbarui secara otomatis ketika petugas Security meninjau, mencocokkan, atau memverifikasi klaim.</p>
+            </div>
+            <span class="count-pill" data-timeline-progress-text>Tahap {{ timeline.current_step_index }} dari 4 · {{ timeline.progress_percent }}%</span>
+        </div>
+
+        <div class="timeline-progress-track" aria-hidden="true">
+            <span class="timeline-progress-fill" data-timeline-progress style="width: {{ timeline.progress_percent }}%;"></span>
+        </div>
+
+        <div class="timeline-guidance-box" data-timeline-guidance>
+            <span class="guidance-kicker">PANDUAN SAAT INI</span>
+            <strong>{{ timeline.panduan.judul }}</strong>
+            <p>{{ timeline.panduan.pesan }}</p>
+            {% if timeline.panduan.aksi_url and timeline.panduan.aksi_label %}
+            <a class="workspace-button guidance-cta" href="{{ timeline.panduan.aksi_url }}">{{ timeline.panduan.aksi_label }}</a>
+            {% endif %}
+        </div>
+
+        {% if laporan.status == 'menunggu_diambil' %}
+        <div class="student-pickup-box timeline-pickup-box">
+            <p>Sudah mengambil barang di Pos Security? Konfirmasi agar status laporan ditutup.</p>
+            <form method="post" action="{% url 'konfirmasi_diambil' laporan.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="student-pickup-btn">Barang sudah diambil</button>
+            </form>
+        </div>
+        {% endif %}
+
+        <ol class="procedure-steps" data-timeline-steps aria-label="Tahapan prosedur laporan">
+            {% for step in timeline.steps %}
+            <li class="procedure-step is-{{ step.state }}">
+                <span class="procedure-step-num" aria-hidden="true">{% if step.state == 'done' %}✓{% else %}{{ step.nomor }}{% endif %}</span>
+                <div class="procedure-step-body">
+                    <div class="procedure-step-head">
+                        <strong>{{ step.judul }}</strong>
+                        <time>{{ step.waktu_label }}</time>
+                    </div>
+                    <p>{{ step.detail }}</p>
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+    </section>
+
+    <div class="timeline-detail-grid">
+        <section class="workspace-panel timeline-info-panel" aria-labelledby="info-barang-heading">
+            <div class="dashboard-panel-head">
+                <div>
+                    <h2 id="info-barang-heading">Informasi barang &amp; foto</h2>
+                    <p>Klik foto untuk melihat ukuran penuh langsung tanpa mengunduh.</p>
+                </div>
+            </div>
+            <div class="timeline-info-body">
+                <div class="security-details timeline-details-compact">
+                    <div><span class="detail-label">LOKASI KEHILANGAN</span><p>{{ laporan.lokasi }}</p></div>
+                    <div><span class="detail-label">TANGGAL KEHILANGAN</span><p>{{ laporan.tanggal_kehilangan|date:"j F Y" }}</p></div>
+                    <div class="detail-wide"><span class="detail-label">CIRI-CIRI BARANG</span><p>{{ laporan.ciri_ciri }}</p></div>
+                    <div class="detail-wide"><span class="detail-label">KRONOLOGI KEJADIAN</span><p>{{ laporan.deskripsi }}</p></div>
+                </div>
+
+                {% if laporan.foto %}
+                <div class="inline-photo-card">
+                    <button type="button" class="photo-thumb-trigger" data-photo-viewer data-photo-src="{% url 'foto_laporan' laporan.pk %}" data-photo-title="Foto Laporan: {{ laporan.nama_barang }}" aria-label="Lihat foto {{ laporan.nama_barang }} ukuran penuh">
+                        <img src="{% url 'foto_laporan' laporan.pk %}" alt="Foto {{ laporan.nama_barang }}">
+                    </button>
+                    <div class="inline-photo-meta">
+                        <strong>Foto barang yang Anda laporkan</strong>
+                        <small>Klik gambar untuk memperbesar di layar tanpa perlu download.</small>
+                        <button type="button" class="photo-view-btn" data-photo-viewer data-photo-src="{% url 'foto_laporan' laporan.pk %}" data-photo-title="Foto Laporan: {{ laporan.nama_barang }}">Lihat foto ukuran penuh</button>
+                    </div>
+                </div>
+                {% else %}
+                <p class="photo-empty-note">Tidak ada foto yang dilampirkan pada laporan ini.</p>
+                {% endif %}
+
+                {% if timeline.matched_item %}
+                <div class="matched-item-preview">
+                    <span class="detail-label">BARANG TEMUAN YANG COCOK</span>
+                    <strong>{{ timeline.matched_item.nama_barang }}</strong>
+                    <small>{{ timeline.matched_item.jenis_display }} · Ditemukan di {{ timeline.matched_item.lokasi_ditemukan }} ({{ timeline.matched_item.tanggal_ditemukan_label }})</small>
+                    {% if timeline.matched_item.foto_url %}
+                    <div class="inline-photo-card inline-photo-matched">
+                        <button type="button" class="photo-thumb-trigger" data-photo-viewer data-photo-src="{{ timeline.matched_item.foto_url }}" data-photo-title="Foto Barang Temuan: {{ timeline.matched_item.nama_barang }}">
+                            <img src="{{ timeline.matched_item.foto_url }}" alt="Foto barang temuan {{ timeline.matched_item.nama_barang }}">
+                        </button>
+                        <div class="inline-photo-meta">
+                            <strong>Foto barang temuan dari Pos Security</strong>
+                            <small>Bandingkan dengan barang milik Anda sebelum mengambil di pos.</small>
+                            <button type="button" class="photo-view-btn" data-photo-viewer data-photo-src="{{ timeline.matched_item.foto_url }}" data-photo-title="Foto Barang Temuan: {{ timeline.matched_item.nama_barang }}">Perbesar foto temuan</button>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="workspace-panel timeline-feed-panel" aria-labelledby="log-prosedur-heading">
+            <div class="dashboard-panel-head">
+                <div>
+                    <h2 id="log-prosedur-heading">Riwayat aktivitas real-time</h2>
+                    <p>Catatan kronologis setiap perubahan prosedur.</p>
+                </div>
+                <span class="dashboard-count" data-timeline-event-count>{{ timeline.events|length }} aktivitas</span>
+            </div>
+            <ul class="timeline-feed-list" data-timeline-events>
+                {% for ev in timeline.events %}
+                <li class="timeline-feed-item {% if forloop.first %}is-latest{% endif %}">
+                    <span class="timeline-feed-dot" aria-hidden="true"></span>
+                    <div class="timeline-feed-content">
+                        <div class="timeline-feed-top">
+                            <strong>{{ ev.judul }}</strong>
+                            <span class="timeline-feed-rel">{{ ev.relatif_label }}</span>
+                        </div>
+                        {% if ev.keterangan %}<p>{{ ev.keterangan }}</p>{% endif %}
+                        <small class="timeline-feed-meta">{{ ev.waktu_label }} · {{ ev.aktor_nama }} ({{ ev.aktor_peran }})</small>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+    </div>
+</div>
+{% endblock %}

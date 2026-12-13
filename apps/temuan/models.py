@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.validators import FileExtensionValidator
 from django.db import models
 
 
@@ -24,6 +25,12 @@ class BarangTemuan(models.Model):
     tanggal_ditemukan = models.DateField("Tanggal ditemukan")
     lokasi_penyimpanan = models.CharField("Lokasi penyimpanan", max_length=180)
     ciri_ciri = models.TextField("Ciri-ciri barang", max_length=700, blank=True)
+    foto = models.FileField(
+        "Foto barang (opsional)",
+        upload_to="temuan/",
+        blank=True,
+        validators=[FileExtensionValidator(["jpg", "jpeg", "png", "webp"])],
+    )
     status = models.CharField(
         max_length=20,
         choices=Status.choices,

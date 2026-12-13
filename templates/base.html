@@ -13,7 +13,12 @@
             <div class="user">
                 <a class="workspace-home" href="{% url 'dasbor' %}">Dasbor</a>
                 {% if user.is_mahasiswa %}<a class="workspace-home" href="{% url 'buat_laporan' %}">Buat laporan</a><a class="workspace-home" href="{% url 'daftar_klaim_mahasiswa' %}">Klaim</a>{% endif %}
-                {% if user.is_security %}<a class="workspace-home" href="{% url 'daftar_laporan_security' %}">Laporan</a><a class="workspace-home" href="{% url 'pencarian_pencocokan' %}">Pencocokan</a><a class="workspace-home" href="{% url 'barang_dikembalikan_security' %}">Barang dikembalikan</a><a class="workspace-home" href="{% url 'daftar_barang_security' %}">Barang temuan</a>{% endif %}
+                {% if user.is_security %}<a class="workspace-home" href="{% url 'daftar_laporan_security' %}">Laporan</a><a class="workspace-home" href="{% url 'pencarian_pencocokan' %}">Pencocokan</a><a class="workspace-home" href="{% url 'daftar_klaim_security' %}">Klaim</a><a class="workspace-home" href="{% url 'barang_dikembalikan_security' %}">Barang dikembalikan</a><a class="workspace-home" href="{% url 'daftar_barang_security' %}">Barang temuan</a>{% endif %}
+                <span class="live-clock-pill" data-realtime-clock data-server-time="{{ waktu_server_iso }}" title="Waktu Kampus Real-Time (WIB)">
+                    <span class="live-clock-dot" aria-hidden="true"></span>
+                    <span data-clock-date>{{ waktu_server_label|slice:":19" }}</span>
+                    <strong data-clock-time>{{ waktu_server_label|slice:"22:" }}</strong>
+                </span>
                 <span class="user-nama">{{ user.nama }} <small>({{ user.get_role_display }})</small></span>
                 <form method="post" action="{% url 'logout' %}">
                     {% csrf_token %}
@@ -27,7 +32,7 @@
         {% if messages %}
             <div class="site-messages" aria-live="polite">
                 {% for pesan in messages %}
-                    <div class="alert {% if pesan.tags == 'success' %}alert-ok{% else %}alert-info{% endif %}" role="status">{{ pesan }}</div>
+                    <div class="alert {% if 'error' in pesan.tags %}alert-error{% elif 'success' in pesan.tags %}alert-ok{% else %}alert-info{% endif %}" role="status">{{ pesan }}</div>
                 {% endfor %}
             </div>
         {% endif %}
@@ -35,5 +40,6 @@
     </main>
 
     <footer class="footer">Kelompok 6 &middot; Universitas Esa Unggul</footer>
+    <script src="{% static 'js/realtime-app.js' %}" defer></script>
 </body>
 </html>

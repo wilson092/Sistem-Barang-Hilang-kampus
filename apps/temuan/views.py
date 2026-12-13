@@ -1,11 +1,15 @@
 from django.contrib import messages
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
 from apps.autentikasi.decorators import peran_wajib
 from apps.autentikasi.models import Pengguna
 from apps.autentikasi.services import catat
+from apps.klaim.models import Klaim
+from apps.laporan.media_utils import respon_foto_inline
 from apps.laporan.models import LaporanKehilangan
+from apps.pencocokan.models import Pencocokan
 
 from .forms import BarangTemuanForm
 from .models import BarangTemuan
@@ -14,7 +18,7 @@ from .models import BarangTemuan
 @peran_wajib(Pengguna.Peran.SECURITY)
 @require_http_methods(["GET", "POST"])
 def catat_barang(request):
-    form = BarangTemuanForm(request.POST or None)
+    form = BarangTemuanForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         barang = form.save(commit=False)
         barang.dicatat_oleh = request.user
@@ -30,7 +34,7 @@ def catat_barang(request):
 def ubah_barang(request, pk):
     barang = get_object_or_404(BarangTemuan, pk=pk)
     status_sebelum = barang.status
-    form = BarangTemuanForm(request.POST or None, instance=barang)
+    form = BarangTemuanForm(request.POST or None, request.FILES or None, instance=barang)
     if request.method == "POST" and form.is_valid():
         barang = form.save()
         catat(request, request.user, "barang_temuan_diperbarui", barang.nama_barang)
@@ -44,6 +48,26 @@ def ubah_barang(request, pk):
         messages.success(request, f"Data {barang.nama_barang} berhasil diperbarui.")
         return redirect("daftar_barang_security")
     return render(request, "temuan/form.html", {"form": form, "mode": "ubah", "barang": barang})
+
+
+@peran_wajib(Pengguna.Peran.MAHASISWA, Pengguna.Peran.SECURITY)
+def lihat_foto_temuan(request, pk):
+    """Tampilkan foto barang temuan secara inline tanpa memaksa unduhan."""
+    barang = BarangTemuan.objects.filter(pk=pk).first()
+    if barang is None or not barang.foto:
+        raise Http404
+    if request.user.is_mahasiswa:
+        memiliki_akses = (
+            Pencocokan.objects.filter(
+                barang=barang,
+                status=Pencocokan.Status.AKTIF,
+                laporan__pelapor=request.user,
+            ).exists()
+            or Klaim.objects.filter(barang=barang, pemohon=request.user).exists()
+        )
+        if not memiliki_akses:
+            raise Http404
+    return respon_foto_inline(barang.foto)
 
 
 @peran_wajib(Pengguna.Peran.SECURITY)

@@ -16,9 +16,14 @@
                 <span><strong>LOST &amp; FOUND</strong><small>Universitas Esa Unggul</small></span>
             </a>
             <nav class="landing-links" aria-label="Navigasi utama">
-                <a href="#beranda">Beranda</a><a href="#cara-kerja">Cara Kerja</a><a href="#faq">FAQ</a>
+                <a href="#beranda">Beranda</a><a href="#info-kampus">Info Barang</a><a href="#cara-kerja">Cara Kerja</a><a href="#faq">FAQ</a>
             </nav>
             <div class="landing-actions">
+                <span class="live-clock-pill live-clock-landing" data-realtime-clock data-server-time="{{ waktu_server_iso }}" title="Waktu Kampus Real-Time (WIB)">
+                    <span class="live-clock-dot" aria-hidden="true"></span>
+                    <span data-clock-date></span>
+                    <strong data-clock-time>{{ waktu_server_label }}</strong>
+                </span>
                 <a class="btn btn-outline" href="{% url 'login' %}">Masuk</a>
             </div>
             <button class="menu-toggle" id="menuBtn" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="mobileMenu">☰</button>
@@ -35,11 +40,73 @@
             <div class="hero-inner">
                 <p class="eyebrow-pill"><span></span>Sistem Informasi Barang Hilang &amp; Temuan · Esa Unggul</p>
                 <h1>Barang hilang di kampus?<br><span>Sekarang ada catatannya.</span></h1>
-                <p class="hero-copy">Laporan kehilangan, pencocokan barang temuan, verifikasi klaim, hingga serah terima — semuanya tercatat digital. Menggantikan buku tulis dan grup WhatsApp.</p>
+                <p class="hero-copy">Laporan kehilangan, pencocokan barang temuan, verifikasi klaim, hingga serah terima — semuanya tercatat digital dengan timeline prosedur real-time. Menggantikan buku tulis dan grup WhatsApp.</p>
                 <div class="hero-actions">
                     <a class="btn btn-outline btn-large" href="{% url 'login' %}">Masuk</a>
+                    <a class="btn btn-orange btn-large" href="#info-kampus">Panduan &amp; Info Pos Security</a>
                 </div>
-                <div class="hero-proof"><span class="avatar-stack"><i>M</i><i>H</i><i>UE</i></span><span>Digunakan oleh mahasiswa Esa Unggul</span></div>
+                <div class="hero-proof"><span class="avatar-stack"><i>M</i><i>H</i><i>UE</i></span><span>Digunakan oleh mahasiswa &amp; Pos Security Esa Unggul</span></div>
+            </div>
+        </section>
+
+        <section class="landing-info-section" id="info-kampus">
+            <div class="landing-wrap">
+                <div class="landing-stats-grid" aria-label="Statistik barang hilang dan temuan">
+                    <article class="landing-stat-card">
+                        <span class="landing-stat-kicker">LAPORAN TERCATAT</span>
+                        <strong>{{ stat_laporan_total }}</strong>
+                        <small>Total laporan kehilangan masuk</small>
+                    </article>
+                    <article class="landing-stat-card">
+                        <span class="landing-stat-kicker">DIAMANKAN DI POS</span>
+                        <strong>{{ stat_temuan_tersimpan }}</strong>
+                        <small>Barang temuan tersimpan / diproses</small>
+                    </article>
+                    <article class="landing-stat-card">
+                        <span class="landing-stat-kicker">BERHASIL KEMBALI</span>
+                        <strong>{{ stat_barang_dikembalikan }}</strong>
+                        <small>Barang diserahkan ke pemilik</small>
+                    </article>
+                    <article class="landing-stat-card landing-stat-pos">
+                        <span class="landing-stat-kicker">POS SECURITY KAMPUS</span>
+                        <strong>07.00 – 21.00 WIB</strong>
+                        <small>Layanan verifikasi &amp; pengambilan · Gedung Utama Lt. 1</small>
+                    </article>
+                </div>
+
+                <div class="landing-info-grid">
+                    <div class="landing-info-box">
+                        <p class="section-kicker">Informasi Barang Temuan Terbaru</p>
+                        <h3>Barang yang diamankan di Pos Security</h3>
+                        <p class="section-intro">Untuk menjaga keamanan pemilik, foto rinci dan lokasi penyimpanan hanya dibuka setelah laporan dicocokkan oleh petugas.</p>
+                        {% if temuan_publik %}
+                        <ul class="public-found-preview">
+                            {% for item in temuan_publik %}
+                            <li>
+                                <div>
+                                    <strong>{{ item.nama_barang }}</strong>
+                                    <small>{{ item.get_jenis_display }} · Ditemukan di {{ item.lokasi_ditemukan }} ({{ item.tanggal_ditemukan|date:"j M Y" }})</small>
+                                </div>
+                                <span class="status status-{{ item.status }}">{{ item.get_status_display }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p class="public-found-empty">Belum ada barang temuan aktif saat ini. Jika Anda kehilangan barang, masuk untuk segera membuat laporan.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="landing-info-box">
+                        <p class="section-kicker">Bekal Pengambilan &amp; Klaim</p>
+                        <h3>Yang perlu disiapkan pemilik</h3>
+                        <ul class="landing-guide-list">
+                            <li><strong>Identitas resmi mahasiswa:</strong> Bawa KTM aktif atau KTP saat datang ke Pos Security.</li>
+                            <li><strong>Bukti kepemilikan aman:</strong> Jelaskan ciri khusus, isi barang, atau tanda unik tanpa menulis PIN/password di sistem.</li>
+                            <li><strong>Pantau timeline real-time:</strong> Status bergerak otomatis dari <em>Diajukan</em> → <em>Cocok</em> → <em>Siap Diambil</em> → <em>Selesai</em>.</li>
+                            <li><strong>Barang berharga &amp; dokumen:</strong> Elektronik, dompet, dan kartu identitas disimpan khusus di loker Pos Security.</li>
+                        </ul>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -118,5 +185,6 @@
             menuBtn.setAttribute('aria-expanded', 'false');
         }));
     </script>
+    <script src="{% static 'js/realtime-app.js' %}" defer></script>
 </body>
 </html>

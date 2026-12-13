@@ -33,6 +33,17 @@
             <div><span class="detail-label">TANGGAL KEHILANGAN</span><p>{{ item.tanggal_kehilangan|date:"j F Y" }}</p></div>
             <div class="detail-wide"><span class="detail-label">CIRI-CIRI BARANG</span><p>{{ item.ciri_ciri }}</p></div>
         </div>
+        {% if item.foto %}
+        <div class="inline-photo-card inline-photo-security">
+            <button type="button" class="photo-thumb-trigger" data-photo-viewer data-photo-src="{% url 'foto_laporan' item.pk %}" data-photo-title="Foto Laporan: {{ item.nama_barang }}">
+                <img src="{% url 'foto_laporan' item.pk %}" alt="Foto {{ item.nama_barang }}">
+            </button>
+            <div class="inline-photo-meta">
+                <strong>Foto barang</strong>
+                <small>Klik untuk melihat penuh tanpa mengunduh.</small>
+            </div>
+        </div>
+        {% endif %}
     </article>
     {% endfor %}
 </section>
@@ -59,6 +70,17 @@
             <div><span class="detail-label">DICATAT OLEH</span><p>{{ barang.dicatat_oleh.nama }}</p></div>
             <div class="detail-wide"><span class="detail-label">DESKRIPSI</span><p>{{ barang.deskripsi }}</p></div>
         </div>
+        {% if barang.foto %}
+        <div class="inline-photo-card inline-photo-security">
+            <button type="button" class="photo-thumb-trigger" data-photo-viewer data-photo-src="{% url 'foto_temuan' barang.pk %}" data-photo-title="Foto Barang Temuan: {{ barang.nama_barang }}">
+                <img src="{% url 'foto_temuan' barang.pk %}" alt="Foto {{ barang.nama_barang }}">
+            </button>
+            <div class="inline-photo-meta">
+                <strong>Foto barang temuan</strong>
+                <small>Klik untuk melihat penuh tanpa mengunduh.</small>
+            </div>
+        </div>
+        {% endif %}
     </article>
     {% endfor %}
 </section>

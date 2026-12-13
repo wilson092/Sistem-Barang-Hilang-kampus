@@ -31,6 +31,17 @@
         <div><span class="detail-label">TANGGAL KEHILANGAN</span><p>{{ laporan.tanggal_kehilangan|date:"j F Y" }}</p></div>
         <div class="detail-wide"><span class="detail-label">CIRI-CIRI BARANG</span><p>{{ laporan.ciri_ciri }}</p></div>
     </div>
+    {% if laporan.foto %}
+    <div class="inline-photo-card inline-photo-security">
+        <button type="button" class="photo-thumb-trigger" data-photo-viewer data-photo-src="{% url 'foto_laporan' laporan.pk %}" data-photo-title="Foto Laporan: {{ laporan.nama_barang }}">
+            <img src="{% url 'foto_laporan' laporan.pk %}" alt="Foto {{ laporan.nama_barang }}">
+        </button>
+        <div class="inline-photo-meta">
+            <strong>Foto laporan Anda</strong>
+            <small>Klik untuk melihat ukuran penuh tanpa mengunduh.</small>
+        </div>
+    </div>
+    {% endif %}
 
     {% if pencocokan %}
     <div class="claim-matched-item">
@@ -46,6 +57,17 @@
             <div><span class="detail-label">LOKASI DITEMUKAN</span><p>{{ pencocokan.barang.lokasi_ditemukan }}</p></div>
             <div><span class="detail-label">DESKRIPSI</span><p>{{ pencocokan.barang.deskripsi }}</p></div>
         </div>
+        {% if pencocokan.barang.foto %}
+        <div class="inline-photo-card inline-photo-matched">
+            <button type="button" class="photo-thumb-trigger" data-photo-viewer data-photo-src="{% url 'foto_temuan' pencocokan.barang.pk %}" data-photo-title="Foto Barang Temuan: {{ pencocokan.barang.nama_barang }}">
+                <img src="{% url 'foto_temuan' pencocokan.barang.pk %}" alt="Foto {{ pencocokan.barang.nama_barang }}">
+            </button>
+            <div class="inline-photo-meta">
+                <strong>Foto barang temuan</strong>
+                <small>Klik untuk melihat ukuran penuh tanpa mengunduh.</small>
+            </div>
+        </div>
+        {% endif %}
         <p class="claim-privacy-note">Detail sensitif seperti lokasi penyimpanan dan kontak penemu hanya dapat dilihat oleh Security.</p>
     </div>
     {% endif %}

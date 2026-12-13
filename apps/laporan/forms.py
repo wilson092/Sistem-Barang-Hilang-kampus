@@ -1,6 +1,7 @@
 from django import forms
 from django.utils import timezone
 
+from .media_utils import validasi_upload_foto
 from .models import LaporanKehilangan
 
 
@@ -22,7 +23,7 @@ class LaporanKehilanganForm(forms.ModelForm):
             "lokasi": forms.TextInput(attrs={"placeholder": "Contoh: Perpustakaan lantai 2"}),
             "tanggal_kehilangan": forms.DateInput(attrs={"type": "date"}),
             "ciri_ciri": forms.Textarea(attrs={"rows": 3, "placeholder": "Warna, merek, atau tanda khusus."}),
-            "foto": forms.ClearableFileInput(attrs={"accept": "image/*"}),
+            "foto": forms.ClearableFileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}),
         }
 
     def clean_tanggal_kehilangan(self):
@@ -32,20 +33,4 @@ class LaporanKehilanganForm(forms.ModelForm):
         return tanggal
 
     def clean_foto(self):
-        foto = self.cleaned_data.get("foto")
-        if foto:
-            if foto.size > 5 * 1024 * 1024:
-                raise forms.ValidationError("Ukuran foto maksimal 5 MB.")
-            tipe = getattr(foto, "content_type", "")
-            if tipe not in {"image/jpeg", "image/png", "image/webp"}:
-                raise forms.ValidationError("Gunakan foto JPG, PNG, atau WebP.")
-            header = foto.read(12)
-            foto.seek(0)
-            signature_valid = (
-                (tipe == "image/jpeg" and header.startswith(b"\xff\xd8\xff"))
-                or (tipe == "image/png" and header.startswith(b"\x89PNG\r\n\x1a\n"))
-                or (tipe == "image/webp" and header.startswith(b"RIFF") and header[8:12] == b"WEBP")
-            )
-            if not signature_valid:
-                raise forms.ValidationError("Isi berkas tidak dikenali sebagai foto JPG, PNG, atau WebP.")
-        return foto
+        return validasi_upload_foto(self.cleaned_data.get("foto"))

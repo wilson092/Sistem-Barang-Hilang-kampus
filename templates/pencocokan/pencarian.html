@@ -107,6 +107,17 @@
                 <div class="detail-wide"><span class="detail-label">DESKRIPSI</span><p>{{ barang.deskripsi }}</p></div>
                 {% if barang.ciri_ciri %}<div class="detail-wide"><span class="detail-label">CIRI-CIRI</span><p>{{ barang.ciri_ciri }}</p></div>{% endif %}
             </div>
+            {% if barang.foto %}
+            <div class="inline-photo-card inline-photo-compact">
+                <button type="button" class="photo-thumb-trigger" data-photo-viewer data-photo-src="{% url 'foto_temuan' barang.pk %}" data-photo-title="Foto Barang Temuan: {{ barang.nama_barang }}">
+                    <img src="{% url 'foto_temuan' barang.pk %}" alt="Foto {{ barang.nama_barang }}">
+                </button>
+                <div class="inline-photo-meta">
+                    <strong>Foto barang temuan</strong>
+                    <small>Klik untuk memperbesar tanpa mengunduh.</small>
+                </div>
+            </div>
+            {% endif %}
             {% if cocok %}
             <div class="match-card-foot">
                 <span>Dicocokkan dengan laporan <strong>{{ cocok.laporan.nama_barang }}</strong> milik {{ cocok.laporan.pelapor.nama }}.</span>

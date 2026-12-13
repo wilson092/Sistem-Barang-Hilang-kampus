@@ -4,7 +4,8 @@ from django.db.models import Q
 from django.utils import timezone
 
 from apps.autentikasi.services import catat
-from apps.laporan.models import LaporanKehilangan
+from apps.laporan.models import LaporanKehilangan, RiwayatLaporan
+from apps.laporan.services import catat_riwayat_laporan
 from apps.temuan.models import BarangTemuan
 
 from .models import Pencocokan
@@ -39,8 +40,12 @@ def buat_pencocokan(request, laporan, barang, pengguna, catatan=""):
     laporan = LaporanKehilangan.objects.select_for_update().get(pk=laporan.pk)
     barang = BarangTemuan.objects.select_for_update().get(pk=barang.pk)
 
-    if laporan.status == LaporanKehilangan.Status.SELESAI:
-        raise ValidationError("Laporan ini sudah selesai dan tidak dapat dicocokkan lagi.")
+    if laporan.status in (
+        LaporanKehilangan.Status.MENUNGGU_DIAMBIL,
+        LaporanKehilangan.Status.DIAMBIL,
+        LaporanKehilangan.Status.SELESAI,
+    ):
+        raise ValidationError("Laporan ini sudah ditindaklanjuti atau selesai dan tidak dapat dicocokkan lagi.")
     if laporan.pencocokan.filter(status=Pencocokan.Status.AKTIF).exists():
         raise ValidationError("Laporan ini sudah memiliki pencocokan aktif.")
     if barang.status == BarangTemuan.Status.DISERAHKAN:
@@ -63,6 +68,16 @@ def buat_pencocokan(request, laporan, barang, pengguna, catatan=""):
     barang.status = BarangTemuan.Status.DIPROSES
     barang.save(update_fields=["status", "diperbarui_pada"])
 
+    ket_timeline = f"Dicocokkan dengan barang temuan '{barang.nama_barang}' (ditemukan di {barang.lokasi_ditemukan})."
+    if catatan:
+        ket_timeline += f" Catatan: {catatan}"
+    catat_riwayat_laporan(
+        laporan,
+        RiwayatLaporan.Tahap.DICOCOKKAN,
+        "Barang temuan yang cocok ditemukan",
+        ket_timeline,
+        aktor=pengguna,
+    )
     catat(
         request,
         pengguna,
@@ -123,6 +138,13 @@ def batalkan_pencocokan(request, pencocokan, pengguna, alasan=""):
     keterangan = f"{laporan.nama_barang} ↔ {barang.nama_barang}"
     if alasan:
         keterangan = f"{keterangan}: {alasan}"
+    catat_riwayat_laporan(
+        laporan,
+        RiwayatLaporan.Tahap.PENCOCOKAN_DIBATALKAN,
+        "Pencocokan dibatalkan untuk pencarian ulang",
+        f"Barang '{barang.nama_barang}' dilepaskan." + (f" Alasan: {alasan}" if alasan else ""),
+        aktor=pengguna,
+    )
     catat(request, pengguna, "pencocokan_dibatalkan", keterangan)
     catat(
         request,
@@ -136,13 +158,24 @@ def batalkan_pencocokan(request, pencocokan, pengguna, alasan=""):
 def tandai_menunggu(request, laporan, pengguna):
     """Tandai laporan belum menemukan kecocokan agar berstatus Menunggu (FR-13)."""
     laporan = LaporanKehilangan.objects.select_for_update().get(pk=laporan.pk)
-    if laporan.status == LaporanKehilangan.Status.SELESAI:
-        raise ValidationError("Laporan ini sudah selesai.")
+    if laporan.status in (
+        LaporanKehilangan.Status.MENUNGGU_DIAMBIL,
+        LaporanKehilangan.Status.DIAMBIL,
+        LaporanKehilangan.Status.SELESAI,
+    ):
+        raise ValidationError("Laporan ini sudah ditindaklanjuti atau selesai.")
     if laporan.pencocokan.filter(status=Pencocokan.Status.AKTIF).exists():
         raise ValidationError("Batalkan pencocokan aktif sebelum mengubah status laporan.")
 
     laporan.status = LaporanKehilangan.Status.MENUNGGU
     laporan.save(update_fields=["status"])
+    catat_riwayat_laporan(
+        laporan,
+        RiwayatLaporan.Tahap.MENUNGGU,
+        "Laporan ditinjau · menunggu barang temuan",
+        "Belum ditemukan barang temuan yang cocok. Security tetap memantau barang masuk.",
+        aktor=pengguna,
+    )
     catat(
         request,
         pengguna,

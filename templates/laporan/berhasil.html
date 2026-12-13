@@ -10,7 +10,21 @@
     <h1>Laporan Anda sudah diterima.</h1>
     <p class="success-copy">Security akan meninjau laporan Anda. Status bisa dipantau dari dasbor mahasiswa.</p>
     <div class="success-summary"><div><span class="review-label">NOMOR LAPORAN</span><strong>#{{ laporan.pk }}</strong></div><span class="status status-diajukan">{{ laporan.get_status_display }}</span></div>
-    <div class="success-actions"><a class="workspace-button" href="{% url 'dasbor_mahasiswa' %}">Lihat laporan saya <span aria-hidden="true">→</span></a></div>
+    {% if laporan.foto %}
+    <div class="inline-photo-card inline-photo-success">
+        <button type="button" class="photo-thumb-trigger" data-photo-viewer data-photo-src="{% url 'foto_laporan' laporan.pk %}" data-photo-title="{{ laporan.nama_barang }}">
+            <img src="{% url 'foto_laporan' laporan.pk %}" alt="Foto {{ laporan.nama_barang }}">
+        </button>
+        <div class="inline-photo-meta">
+            <strong>Foto barang berhasil diunggah</strong>
+            <small>Klik gambar untuk melihat penuh tanpa mengunduh.</small>
+        </div>
+    </div>
+    {% endif %}
+    <div class="success-actions">
+        <a class="workspace-button" href="{% url 'detail_laporan_mahasiswa' laporan.pk %}">Pantau timeline real-time <span aria-hidden="true">→</span></a>
+        <a class="success-secondary" href="{% url 'dasbor_mahasiswa' %}">Kembali ke dasbor saya</a>
+    </div>
 </section>
 <script src="{% static 'js/laporan-wizard.js' %}" defer></script>
 {% endblock %}

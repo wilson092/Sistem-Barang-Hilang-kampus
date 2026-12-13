@@ -402,10 +402,12 @@
   }
 
   function validatePhoto(file) {
-    const validTypes = ["image/jpeg", "image/png", "image/webp"];
+    const validTypes = ["image/jpeg", "image/jpg", "image/pjpeg", "image/png", "image/webp"];
     const validExtensions = /\.(jpe?g|png|webp)$/i;
     if (file.size > 5 * 1024 * 1024) return "Ukuran foto maksimal 5 MB. Pilih foto yang lebih kecil.";
-    if (!validTypes.includes(file.type) || !validExtensions.test(file.name)) return "Pilih foto JPG, PNG, atau WebP.";
+    if ((file.type && !validTypes.includes(file.type.toLowerCase())) || !validExtensions.test(file.name)) {
+      return "Pilih foto JPG, PNG, atau WebP.";
+    }
     return "";
   }
 

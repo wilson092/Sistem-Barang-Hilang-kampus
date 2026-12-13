@@ -18,6 +18,7 @@ from django.views.decorators.http import require_POST
 
 from apps.klaim.models import Klaim
 from apps.laporan.models import LaporanKehilangan
+from apps.laporan.services import bangun_timeline_laporan
 from apps.temuan.models import BarangTemuan
 
 from .decorators import peran_wajib
@@ -31,7 +32,29 @@ GOOGLE_PROFILE_SESSION_KEY = "google_oauth_profile"
 
 
 def landing(request):
-    return render(request, "landing.html")
+    laporan_total = LaporanKehilangan.objects.count()
+    temuan_tersimpan = BarangTemuan.objects.filter(
+        status__in=[BarangTemuan.Status.TERSIMPAN, BarangTemuan.Status.DIPROSES]
+    ).count()
+    barang_dikembalikan = (
+        BarangTemuan.objects.filter(status=BarangTemuan.Status.DISERAHKAN).count()
+        + LaporanKehilangan.objects.filter(
+            status__in=[LaporanKehilangan.Status.DIAMBIL, LaporanKehilangan.Status.SELESAI]
+        ).count()
+    )
+    temuan_publik = BarangTemuan.objects.filter(
+        status__in=[BarangTemuan.Status.TERSIMPAN, BarangTemuan.Status.DIPROSES]
+    ).order_by("-tanggal_ditemukan", "-dibuat_pada")[:4]
+    return render(
+        request,
+        "landing.html",
+        {
+            "stat_laporan_total": laporan_total,
+            "stat_temuan_tersimpan": temuan_tersimpan,
+            "stat_barang_dikembalikan": barang_dikembalikan,
+            "temuan_publik": temuan_publik,
+        },
+    )
 
 
 def login_view(request):
@@ -143,11 +166,10 @@ def google_callback(request):
         messages.error(request, "Google tidak mengonfirmasi bahwa akun dikelola oleh domain kampus.")
         return redirect("login")
 
-    # Student email biasanya memuat NIM di bagian akhir prefix, misalnya
-    # wilsonfabian6218@student.esaunggul.ac.id -> NIM 6218.
+    # Email kampus bernomor (mis. 20240801022@esaunggul.ac.id) langsung dipakai sebagai NIM.
+    # Jika prefix memuat huruf (mis. wilsonfabian6218@student.esaunggul.ac.id), minta NIM di langkah berikutnya.
     nim_prefix = email.partition("@")[0]
-    nim_digits = "".join(character for character in nim_prefix if character.isdigit())
-    nim = nim_digits
+    nim = nim_prefix if nim_prefix.isdigit() else ""
     # Google subject adalah identifier stabil; email/nama dapat berubah.
     username_google = "google_" + hashlib.sha256(claims["sub"].encode()).hexdigest()[:40]
     pengguna_google = Pengguna.objects.filter(username=username_google).first()
@@ -266,11 +288,25 @@ def dasbor(request):
 
 @peran_wajib(Pengguna.Peran.MAHASISWA)
 def dasbor_mahasiswa(request):
-    laporan = LaporanKehilangan.objects.filter(pelapor=request.user)
-    laporan_aktif = laporan.exclude(
-        status__in=[LaporanKehilangan.Status.SELESAI, LaporanKehilangan.Status.DIAMBIL]
-    ).count()
-    return render(request, "mahasiswa/dasbor.html", {"laporan": laporan, "laporan_aktif": laporan_aktif})
+    laporan = list(LaporanKehilangan.objects.filter(pelapor=request.user).select_related("pelapor"))
+    laporan_items = [
+        {"laporan": item, "timeline": bangun_timeline_laporan(item, untuk_security=False)}
+        for item in laporan
+    ]
+    laporan_aktif = sum(
+        1
+        for item in laporan
+        if item.status not in (LaporanKehilangan.Status.SELESAI, LaporanKehilangan.Status.DIAMBIL)
+    )
+    return render(
+        request,
+        "mahasiswa/dasbor.html",
+        {
+            "laporan": laporan,
+            "laporan_items": laporan_items,
+            "laporan_aktif": laporan_aktif,
+        },
+    )
 
 
 @peran_wajib(Pengguna.Peran.SECURITY)

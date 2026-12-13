@@ -34,7 +34,64 @@
         <div class="detail-wide"><span class="detail-label">DESKRIPSI</span><p>{{ laporan.deskripsi }}</p></div>
         <div class="detail-wide"><span class="detail-label">CIRI-CIRI BARANG</span><p>{{ laporan.ciri_ciri }}</p></div>
     </div>
-    {% if laporan.foto %}<a class="photo-link" href="{% url 'foto_laporan' laporan.pk %}" target="_blank" rel="noopener">Lihat foto terlampir <span aria-hidden="true">↗</span></a>{% endif %}
+    {% if laporan.foto %}
+    <div class="inline-photo-card inline-photo-security">
+        <button type="button" class="photo-thumb-trigger" data-photo-viewer data-photo-src="{% url 'foto_laporan' laporan.pk %}" data-photo-title="Foto Laporan: {{ laporan.nama_barang }}" aria-label="Lihat foto {{ laporan.nama_barang }} ukuran penuh">
+            <img src="{% url 'foto_laporan' laporan.pk %}" alt="Foto {{ laporan.nama_barang }}">
+        </button>
+        <div class="inline-photo-meta">
+            <strong>Foto lampiran pelapor</strong>
+            <small>Klik gambar untuk melihat penuh tanpa mengunduh.</small>
+            <button type="button" class="photo-view-btn" data-photo-viewer data-photo-src="{% url 'foto_laporan' laporan.pk %}" data-photo-title="Foto Laporan: {{ laporan.nama_barang }}">Lihat foto penuh</button>
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<section class="workspace-panel timeline-security-panel" data-realtime-timeline data-timeline-url="{% url 'timeline_laporan_json' laporan.pk %}" data-initial-signature="{{ timeline.status }}|{{ timeline.event_count }}|{{ timeline.claim_summary.status|default:'' }}" aria-labelledby="timeline-security-heading">
+    <div class="dashboard-panel-head">
+        <div>
+            <h2 id="timeline-security-heading">Timeline prosedur real-time</h2>
+            <p>Riwayat penanganan laporan dan status terkini secara langsung.</p>
+        </div>
+        <div class="realtime-sync-pill">
+            <span class="live-clock-dot" aria-hidden="true"></span>
+            <span data-timeline-sync>Live · Terakhir sinkron {{ waktu_server_label }}</span>
+            <button type="button" class="realtime-refresh-btn" data-timeline-refresh>Segarkan</button>
+        </div>
+    </div>
+    <div class="timeline-progress-track" aria-hidden="true">
+        <span class="timeline-progress-fill" data-timeline-progress style="width: {{ timeline.progress_percent }}%;"></span>
+    </div>
+    <ol class="procedure-steps procedure-steps-security" data-timeline-steps aria-label="Tahapan prosedur">
+        {% for step in timeline.steps %}
+        <li class="procedure-step is-{{ step.state }}">
+            <span class="procedure-step-num" aria-hidden="true">{% if step.state == 'done' %}✓{% else %}{{ step.nomor }}{% endif %}</span>
+            <div class="procedure-step-body">
+                <div class="procedure-step-head">
+                    <strong>{{ step.judul }}</strong>
+                    <time>{{ step.waktu_label }}</time>
+                </div>
+                <p>{{ step.detail }}</p>
+            </div>
+        </li>
+        {% endfor %}
+    </ol>
+    <ul class="timeline-feed-list timeline-feed-security" data-timeline-events>
+        {% for ev in timeline.events %}
+        <li class="timeline-feed-item {% if forloop.first %}is-latest{% endif %}">
+            <span class="timeline-feed-dot" aria-hidden="true"></span>
+            <div class="timeline-feed-content">
+                <div class="timeline-feed-top">
+                    <strong>{{ ev.judul }}</strong>
+                    <span class="timeline-feed-rel">{{ ev.relatif_label }}</span>
+                </div>
+                {% if ev.keterangan %}<p>{{ ev.keterangan }}</p>{% endif %}
+                <small class="timeline-feed-meta">{{ ev.waktu_label }} · {{ ev.aktor_nama }} ({{ ev.aktor_peran }})</small>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
 </section>
 
 {% if pencocokan_aktif %}
@@ -168,6 +225,17 @@
                 <div class="detail-wide"><span class="detail-label">DESKRIPSI</span><p>{{ barang.deskripsi }}</p></div>
                 {% if barang.ciri_ciri %}<div class="detail-wide"><span class="detail-label">CIRI-CIRI</span><p>{{ barang.ciri_ciri }}</p></div>{% endif %}
             </div>
+            {% if barang.foto %}
+            <div class="inline-photo-card inline-photo-compact">
+                <button type="button" class="photo-thumb-trigger" data-photo-viewer data-photo-src="{% url 'foto_temuan' barang.pk %}" data-photo-title="Foto Barang Temuan: {{ barang.nama_barang }}">
+                    <img src="{% url 'foto_temuan' barang.pk %}" alt="Foto {{ barang.nama_barang }}">
+                </button>
+                <div class="inline-photo-meta">
+                    <strong>Foto barang temuan</strong>
+                    <small>Klik gambar untuk melihat penuh tanpa mengunduh.</small>
+                </div>
+            </div>
+            {% endif %}
         </article>
         {% endfor %}
     </div>

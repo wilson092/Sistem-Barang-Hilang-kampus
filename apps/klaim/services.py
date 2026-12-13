@@ -3,7 +3,8 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.autentikasi.services import catat
-from apps.laporan.models import LaporanKehilangan
+from apps.laporan.models import LaporanKehilangan, RiwayatLaporan
+from apps.laporan.services import catat_riwayat_laporan
 from apps.pencocokan.models import Pencocokan
 from apps.temuan.models import BarangTemuan
 
@@ -87,6 +88,13 @@ def ajukan_klaim(request, laporan, pemohon, bukti_kepemilikan):
     except IntegrityError as error:
         raise ValidationError("Klaim gagal dibuat karena data sudah diproses pengguna lain.") from error
 
+    catat_riwayat_laporan(
+        laporan,
+        RiwayatLaporan.Tahap.KLAIM_DIAJUKAN,
+        "Klaim kepemilikan diajukan",
+        f"Mahasiswa mengajukan bukti kepemilikan untuk '{pencocokan.barang.nama_barang}'.",
+        aktor=pemohon,
+    )
     catat(
         request,
         pemohon,
@@ -153,6 +161,22 @@ def verifikasi_klaim(
         if klaim.status == Klaim.Status.DISETUJUI
         else "klaim_ditolak"
     )
+    if klaim.status == Klaim.Status.DISETUJUI:
+        catat_riwayat_laporan(
+            klaim.laporan,
+            RiwayatLaporan.Tahap.KLAIM_DISETUJUI,
+            "Klaim kepemilikan disetujui Security",
+            catatan_verifikasi or "Bukti kepemilikan sesuai. Silakan datang ke Pos Security untuk serah terima.",
+            aktor=pengguna,
+        )
+    else:
+        catat_riwayat_laporan(
+            klaim.laporan,
+            RiwayatLaporan.Tahap.KLAIM_DITOLAK,
+            "Klaim ditolak · perlu bukti tambahan",
+            alasan_penolakan,
+            aktor=pengguna,
+        )
     catat(
         request,
         pengguna,
@@ -206,6 +230,14 @@ def catat_serah_terima(
     barang.status = BarangTemuan.Status.DISERAHKAN
     barang.save(update_fields=["status", "diperbarui_pada"])
 
+    catat_riwayat_laporan(
+        laporan,
+        RiwayatLaporan.Tahap.SERAH_TERIMA,
+        "Serah terima dicatat · prosedur selesai",
+        f"Barang diterima oleh {nama_penerima} pada {tanggal_serah_terima:%d/%m/%Y}."
+        + (f" Catatan: {catatan_serah_terima}" if catatan_serah_terima else ""),
+        aktor=pengguna,
+    )
     catat(
         request,
         pengguna,

@@ -5,7 +5,7 @@
 {% block konten %}
 <a class="workspace-back" href="{% url 'daftar_barang_security' %}">← Kembali ke daftar barang temuan</a>
 <div class="workspace-heading form-heading"><div><p class="workspace-kicker">MODUL BARANG TEMUAN</p><h1>{% if mode == 'ubah' %}Ubah data barang{% else %}Catat barang temuan{% endif %}</h1><p class="workspace-lead">Data kontak penemu dan lokasi penyimpanan hanya dapat dilihat oleh Security.</p></div><span class="form-step">{% if mode == 'ubah' %}UBAH{% else %}BARU{% endif %}</span></div>
-<form class="workspace-panel report-form" method="post" novalidate>
+<form class="workspace-panel report-form" method="post" enctype="multipart/form-data" novalidate>
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
     <div class="form-section-title"><span>01</span><div><h2>Informasi barang</h2><p>Data yang digunakan untuk mengenali dan mencocokkan barang.</p></div></div>
@@ -14,6 +14,22 @@
         <div class="form-field"><label for="{{ form.jenis.id_for_label }}">{{ form.jenis.label }} <span aria-hidden="true">*</span></label>{{ form.jenis }}{% for error in form.jenis.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
         <div class="form-field form-field-wide"><label for="{{ form.deskripsi.id_for_label }}">{{ form.deskripsi.label }} <span aria-hidden="true">*</span></label>{{ form.deskripsi }}{% for error in form.deskripsi.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
         <div class="form-field form-field-wide"><label for="{{ form.ciri_ciri.id_for_label }}">{{ form.ciri_ciri.label }}</label>{{ form.ciri_ciri }}<small>Ciri rinci hanya ditampilkan kepada petugas Security.</small>{% for error in form.ciri_ciri.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+        <div class="form-field form-field-wide">
+            <label for="{{ form.foto.id_for_label }}">{{ form.foto.label }}</label>
+            {% if barang and barang.foto %}
+            <div class="inline-photo-card inline-photo-form-current">
+                <button type="button" class="photo-thumb-trigger" data-photo-viewer data-photo-src="{% url 'foto_temuan' barang.pk %}" data-photo-title="{{ barang.nama_barang }}" aria-label="Lihat foto {{ barang.nama_barang }} ukuran penuh">
+                    <img src="{% url 'foto_temuan' barang.pk %}" alt="Foto {{ barang.nama_barang }}">
+                </button>
+                <div class="inline-photo-meta">
+                    <strong>Foto saat ini</strong>
+                    <small>Klik gambar untuk melihat penuh tanpa mengunduh, atau unggah foto baru untuk mengganti.</small>
+                </div>
+            </div>
+            {% endif %}
+            <div class="found-upload-box">{{ form.foto }}<small>Format JPG, PNG, atau WebP · Maksimal 5 MB. Foto membantu proses pencocokan.</small></div>
+            {% for error in form.foto.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
     </div>
     <div class="form-section-title form-section-next"><span>02</span><div><h2>Informasi penemuan</h2><p>Lokasi dan tanggal barang ditemukan.</p></div></div>
     <div class="form-grid">
