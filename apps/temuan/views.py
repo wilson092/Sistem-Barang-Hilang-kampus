@@ -72,8 +72,29 @@ def lihat_foto_temuan(request, pk):
 
 @peran_wajib(Pengguna.Peran.SECURITY)
 def daftar_security(request):
-    barang = BarangTemuan.objects.select_related("dicatat_oleh").all()
-    return render(request, "temuan/security.html", {"barang_list": barang})
+    status_filter = request.GET.get("status", "").strip()
+    semua_barang = BarangTemuan.objects.select_related("dicatat_oleh").all()
+    if status_filter in dict(BarangTemuan.Status.choices):
+        barang = semua_barang.filter(status=status_filter)
+    else:
+        status_filter = ""
+        barang = semua_barang
+
+    ringkasan = {
+        "semua": semua_barang.count(),
+        "tersimpan": semua_barang.filter(status=BarangTemuan.Status.TERSIMPAN).count(),
+        "diproses": semua_barang.filter(status=BarangTemuan.Status.DIPROSES).count(),
+        "diserahkan": semua_barang.filter(status=BarangTemuan.Status.DISERAHKAN).count(),
+    }
+    return render(
+        request,
+        "temuan/security.html",
+        {
+            "barang_list": barang,
+            "status_terpilih": status_filter,
+            "ringkasan": ringkasan,
+        },
+    )
 
 
 @peran_wajib(Pengguna.Peran.SECURITY)

@@ -311,12 +311,29 @@ def dasbor_mahasiswa(request):
 
 @peran_wajib(Pengguna.Peran.SECURITY)
 def dasbor_security(request):
-    laporan = LaporanKehilangan.objects.select_related("pelapor").all()[:5]
+    laporan = (
+        LaporanKehilangan.objects.select_related("pelapor")
+        .filter(
+            status__in=[
+                LaporanKehilangan.Status.DIAJUKAN,
+                LaporanKehilangan.Status.MENUNGGU,
+                LaporanKehilangan.Status.COCOK,
+                LaporanKehilangan.Status.MENUNGGU_DIAMBIL,
+            ]
+        )
+        .order_by("dibuat_pada")[:5]
+    )
+    klaim_antre = (
+        Klaim.objects.select_related("laporan", "barang", "pemohon")
+        .filter(status__in=[Klaim.Status.DIAJUKAN, Klaim.Status.DISETUJUI])
+        .order_by("status", "dibuat_pada")[:5]
+    )
     barang_temuan = BarangTemuan.objects.all()[:5]
     hari_ini = timezone.localdate()
     awal_bulan = hari_ini.replace(day=1)
     konteks = {
         "laporan": laporan,
+        "klaim_antre": klaim_antre,
         "barang_temuan": barang_temuan,
         "laporan_total": LaporanKehilangan.objects.count(),
         "laporan_baru": LaporanKehilangan.objects.filter(status=LaporanKehilangan.Status.DIAJUKAN).count(),

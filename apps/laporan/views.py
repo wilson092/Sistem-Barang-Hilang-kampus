@@ -141,8 +141,39 @@ def dasbor_status_json(request):
 
 @peran_wajib(Pengguna.Peran.SECURITY)
 def daftar_security(request):
-    laporan = LaporanKehilangan.objects.select_related("pelapor").all()
-    return render(request, "laporan/security.html", {"laporan": laporan})
+    status_filter = request.GET.get("status", "").strip()
+    semua_laporan = LaporanKehilangan.objects.select_related("pelapor").all()
+    if status_filter == "aktif":
+        laporan = semua_laporan.filter(
+            status__in=[
+                LaporanKehilangan.Status.DIAJUKAN,
+                LaporanKehilangan.Status.MENUNGGU,
+                LaporanKehilangan.Status.COCOK,
+                LaporanKehilangan.Status.MENUNGGU_DIAMBIL,
+            ]
+        )
+    elif status_filter in dict(LaporanKehilangan.Status.choices):
+        laporan = semua_laporan.filter(status=status_filter)
+    else:
+        status_filter = ""
+        laporan = semua_laporan
+
+    ringkasan = {
+        "semua": semua_laporan.count(),
+        "diajukan": semua_laporan.filter(status=LaporanKehilangan.Status.DIAJUKAN).count(),
+        "menunggu": semua_laporan.filter(status=LaporanKehilangan.Status.MENUNGGU).count(),
+        "cocok": semua_laporan.filter(status=LaporanKehilangan.Status.COCOK).count(),
+        "menunggu_diambil": semua_laporan.filter(status=LaporanKehilangan.Status.MENUNGGU_DIAMBIL).count(),
+    }
+    return render(
+        request,
+        "laporan/security.html",
+        {
+            "laporan": laporan,
+            "status_terpilih": status_filter,
+            "ringkasan": ringkasan,
+        },
+    )
 
 
 @peran_wajib(Pengguna.Peran.MAHASISWA, Pengguna.Peran.SECURITY)

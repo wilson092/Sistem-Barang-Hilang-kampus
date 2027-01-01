@@ -1,28 +1,73 @@
 {% extends "base.html" %}
 
 {% block judul %}Daftar Laporan Masuk{% endblock %}
+{% block kelas_body %}workspace-body security-dashboard-body{% endblock %}
 
 {% block konten %}
-<a class="workspace-back" href="{% url 'dasbor_security' %}">← Kembali ke dasbor</a>
-<div class="workspace-heading"><div><p class="workspace-kicker">PENGELOLAAN LAPORAN</p><h1>Laporan kehilangan masuk</h1><p class="workspace-lead">Daftar laporan dari mahasiswa untuk ditinjau oleh tim Security.</p></div><span class="count-pill count-large">{{ laporan|length }} laporan</span></div>
+<a class="workspace-back" href="{% url 'dasbor_security' %}">&larr; Kembali ke Meja Kerja Security</a>
+<div class="workspace-heading">
+    <div>
+        <p class="workspace-kicker">ANTREAN LAPORAN</p>
+        <h1>Laporan Kehilangan Masuk</h1>
+        <p class="workspace-lead">Tinjau laporan mahasiswa, cocokkan dengan barang temuan, atau tandai siap diambil.</p>
+    </div>
+    <span class="count-pill count-large">{{ laporan|length }} ditampilkan</span>
+</div>
+
+<nav class="claim-summary" aria-label="Filter status laporan">
+    <a class="claim-summary-chip {% if not status_terpilih %}is-current{% endif %}" href="{% url 'daftar_laporan_security' %}">Semua <strong>{{ ringkasan.semua }}</strong></a>
+    <a class="claim-summary-chip {% if status_terpilih == 'aktif' %}is-current{% endif %}" href="{% url 'daftar_laporan_security' %}?status=aktif">Perlu Tindak Lanjut</a>
+    <a class="claim-summary-chip {% if status_terpilih == 'diajukan' %}is-current{% endif %}" href="{% url 'daftar_laporan_security' %}?status=diajukan">Diajukan <strong>{{ ringkasan.diajukan }}</strong></a>
+    <a class="claim-summary-chip {% if status_terpilih == 'menunggu' %}is-current{% endif %}" href="{% url 'daftar_laporan_security' %}?status=menunggu">Menunggu <strong>{{ ringkasan.menunggu }}</strong></a>
+    <a class="claim-summary-chip {% if status_terpilih == 'cocok' %}is-current{% endif %}" href="{% url 'daftar_laporan_security' %}?status=cocok">Cocok <strong>{{ ringkasan.cocok }}</strong></a>
+    <a class="claim-summary-chip {% if status_terpilih == 'menunggu_diambil' %}is-current{% endif %}" href="{% url 'daftar_laporan_security' %}?status=menunggu_diambil">Siap Diambil <strong>{{ ringkasan.menunggu_diambil }}</strong></a>
+</nav>
+
 <section class="security-report-list">
-    {% if laporan %}{% for item in laporan %}
-    <article class="workspace-panel security-report">
-        <div class="report-row security-report-heading"><div class="report-icon" aria-hidden="true">{{ item.nama_barang|slice:":1"|upper }}</div><div class="report-main"><div class="report-title-line"><h2>{{ item.nama_barang }}</h2><span class="status status-{{ item.status }}">{{ item.get_status_display }}</span></div><p>{{ item.get_jenis_display }} <span aria-hidden="true">·</span> Dilaporkan {{ item.dibuat_pada|date:"j F Y, H:i" }}</p></div><div class="security-report-actions">{% if item.status == 'diajukan' or item.status == 'menunggu' %}<form method="post" action="{% url 'acc_laporan' item.pk %}">{% csrf_token %}<button type="submit" class="workspace-button acc-item-button">ACC · Menunggu diambil</button></form><a class="workspace-button edit-item-button" href="{% url 'detail_pencocokan' item.pk %}">Cocokkan barang</a>{% elif item.status == 'cocok' %}<a class="workspace-button edit-item-button" href="{% url 'detail_pencocokan' item.pk %}">Lihat pencocokan</a>{% endif %}</div></div>
-        <div class="security-details"><div><span class="detail-label">PELAPOR</span><p>{{ item.pelapor.nama }} <small>· {{ item.pelapor.nim }}{% if item.pelapor.kontak %} · {{ item.pelapor.kontak }}{% endif %}</small></p></div><div><span class="detail-label">LOKASI KEHILANGAN</span><p>{{ item.lokasi }}</p></div><div><span class="detail-label">TANGGAL KEHILANGAN</span><p>{{ item.tanggal_kehilangan|date:"j F Y" }}</p></div><div class="detail-wide"><span class="detail-label">DESKRIPSI</span><p>{{ item.deskripsi }}</p></div><div class="detail-wide"><span class="detail-label">CIRI-CIRI BARANG</span><p>{{ item.ciri_ciri }}</p></div></div>
-        {% if item.foto %}
-        <div class="inline-photo-card inline-photo-security">
-            <button type="button" class="photo-thumb-trigger" data-photo-viewer data-photo-src="{% url 'foto_laporan' item.pk %}" data-photo-title="Foto Laporan: {{ item.nama_barang }}" aria-label="Lihat foto {{ item.nama_barang }} ukuran penuh">
-                <img src="{% url 'foto_laporan' item.pk %}" alt="Foto {{ item.nama_barang }}">
-            </button>
-            <div class="inline-photo-meta">
-                <strong>Foto lampiran pelapor</strong>
-                <small>Klik gambar untuk melihat penuh tanpa mengunduh.</small>
-                <button type="button" class="photo-view-btn" data-photo-viewer data-photo-src="{% url 'foto_laporan' item.pk %}" data-photo-title="Foto Laporan: {{ item.nama_barang }}">Lihat foto penuh</button>
+    {% if laporan %}
+        {% for item in laporan %}
+        <article class="workspace-panel security-report">
+            <div class="report-row security-report-heading">
+                <div class="report-icon" aria-hidden="true">{{ item.nama_barang|slice:":1"|upper }}</div>
+                <div class="report-main">
+                    <div class="report-title-line">
+                        <h2>{{ item.nama_barang }}</h2>
+                        <span class="status status-{{ item.status }}">{{ item.get_status_display }}</span>
+                    </div>
+                    <p>{{ item.get_jenis_display }} &middot; Dilaporkan {{ item.dibuat_pada|date:"j F Y, H:i" }}</p>
+                </div>
+                <div class="security-report-actions">
+                    {% if item.status == 'diajukan' or item.status == 'menunggu' %}
+                        <a class="workspace-button edit-item-button" href="{% url 'detail_pencocokan' item.pk %}">Cocokkan Barang</a>
+                        <form method="post" action="{% url 'acc_laporan' item.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="workspace-button acc-item-button" title="Langsung tandai siap diambil tanpa pencocokan manual">Siap Diambil</button>
+                        </form>
+                    {% elif item.status == 'cocok' %}
+                        <a class="workspace-button edit-item-button" href="{% url 'detail_pencocokan' item.pk %}">Lihat Pencocokan</a>
+                    {% elif item.status == 'menunggu_diambil' %}
+                        <a class="btn btn-outline btn-sm" href="{% url 'detail_pencocokan' item.pk %}">Lihat Detail</a>
+                    {% endif %}
+                </div>
             </div>
+            <div class="security-details">
+                <div><span class="detail-label">PELAPOR</span><p>{{ item.pelapor.nama }} <small>&middot; {{ item.pelapor.nim }}</small></p></div>
+                <div><span class="detail-label">LOKASI &amp; TANGGAL HILANG</span><p>{{ item.lokasi }} <small>&middot; {{ item.tanggal_kehilangan|date:"j F Y" }}</small></p></div>
+                <div class="detail-wide"><span class="detail-label">CIRI-CIRI BARANG</span><p>{{ item.ciri_ciri }}</p></div>
+                {% if item.deskripsi %}<div class="detail-wide"><span class="detail-label">DESKRIPSI</span><p>{{ item.deskripsi }}</p></div>{% endif %}
+            </div>
+            {% if item.foto %}
+                <a class="photo-link" href="{% url 'foto_laporan' item.pk %}" target="_blank" rel="noopener">Lihat foto terlampir <span aria-hidden="true">&nearr;</span></a>
+            {% endif %}
+        </article>
+        {% endfor %}
+    {% else %}
+        <div class="workspace-panel empty-state">
+            <span class="empty-symbol" aria-hidden="true">⌕</span>
+            <h2>Tidak ada laporan untuk filter ini</h2>
+            <p>Coba pilih status lain atau tampilkan semua laporan yang masuk.</p>
+            {% if status_terpilih %}<a class="workspace-button" href="{% url 'daftar_laporan_security' %}">Tampilkan Semua Laporan</a>{% endif %}
         </div>
-        {% endif %}
-    </article>
-    {% endfor %}{% else %}<div class="workspace-panel empty-state"><span class="empty-symbol" aria-hidden="true">⌕</span><h2>Belum ada laporan masuk</h2><p>Laporan yang dikirim mahasiswa akan muncul di halaman ini.</p></div>{% endif %}
+    {% endif %}
 </section>
 {% endblock %}

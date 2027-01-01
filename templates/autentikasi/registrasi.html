@@ -5,17 +5,17 @@
 
 {% block konten %}
 <section class="auth-card auth-register-card">
-    <a class="auth-back-link" href="{% url 'beranda' %}">← Kembali ke beranda</a>
+    <a class="auth-back-link" href="{% url 'beranda' %}">&larr; Kembali ke beranda</a>
     <div class="auth-heading">
-        <span class="auth-symbol" aria-hidden="true">＋</span>
+        <span class="auth-symbol" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        </span>
         <p class="auth-kicker">Mulai gunakan Lost &amp; Found</p>
-        <h1>Buat akun Mahasiswa</h1>
-        <p>Daftarkan akun untuk mulai melaporkan barang hilang dan temuan.</p>
+        <h1>Buat Akun Mahasiswa</h1>
+        <p>Daftarkan akun untuk mulai melaporkan barang hilang dan memantau status temuan.</p>
     </div>
 
-    {% if form.non_field_errors %}
-        <div class="alert alert-error" role="alert">{{ form.non_field_errors.0 }}</div>
-    {% endif %}
+    {% if form.non_field_errors %}<div class="alert alert-error" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
 
     <form method="post" class="auth-form" novalidate>
         {% csrf_token %}
@@ -24,7 +24,7 @@
             {{ field }}
             {% for error in field.errors %}<div class="auth-field-error" role="alert">{{ error }}</div>{% endfor %}
         {% endfor %}
-        <button type="submit" class="btn auth-submit">Buat akun <span aria-hidden="true">→</span></button>
+        <button type="submit" class="auth-submit">Buat Akun <span aria-hidden="true">&rarr;</span></button>
     </form>
 
     <div class="auth-switch">Sudah punya akun? <a href="{% url 'login' %}">Masuk</a></div>

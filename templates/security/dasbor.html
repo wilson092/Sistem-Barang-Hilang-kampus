@@ -4,71 +4,161 @@
 {% block kelas_body %}workspace-body security-dashboard-body{% endblock %}
 
 {% block konten %}
-<div class="security-dashboard-shell" data-realtime-dashboard data-dashboard-url="{% url 'dasbor_status_json' %}">
+<div class="security-dashboard-shell">
     <aside class="security-side-nav" aria-label="Menu Security">
-        <p class="security-side-label">MENU UTAMA</p>
-        <a class="security-side-link is-current" href="{% url 'dasbor_security' %}" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dasbor</a>
-        <a class="security-side-link" href="{% url 'daftar_laporan_security' %}"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Laporan kehilangan<span data-metric="laporan_total">{{ laporan_total }}</span></a>
-        <a class="security-side-link" href="{% url 'pencarian_pencocokan' %}"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3"/><circle cx="17" cy="12" r="3"/><path d="M11 12h3"/></svg>Pencocokan<span data-metric="laporan_perlu_cocok">{{ laporan_perlu_cocok }}</span></a>
-        <a class="security-side-link" href="{% url 'daftar_klaim_security' %}"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Verifikasi klaim<span data-metric="klaim_perlu_verifikasi">{{ klaim_perlu_verifikasi }}</span></a>
-        <a class="security-side-link" href="{% url 'barang_dikembalikan_security' %}"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/><path d="m14 16 2 2 3-3"/></svg>Barang dikembalikan<span data-metric="barang_dikembalikan_total">{{ barang_dikembalikan_total }}</span></a>
-        <a class="security-side-link" href="{% url 'daftar_barang_security' %}"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1 12H5L4 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Barang temuan<span data-metric="barang_total">{{ barang_total }}</span></a>
+        <p class="security-side-label">OPERASIONAL</p>
+        <a class="security-side-link is-current" href="{% url 'dasbor_security' %}" aria-current="page">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            Ringkasan
+        </a>
+        <a class="security-side-link" href="{% url 'daftar_laporan_security' %}">
+            <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>
+            Laporan Masuk
+            <span>{{ laporan_perlu_cocok }}</span>
+        </a>
+        <a class="security-side-link" href="{% url 'pencarian_pencocokan' %}">
+            <svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3"/><circle cx="17" cy="12" r="3"/><path d="M11 12h3"/></svg>
+            Pencocokan
+            <span>{{ laporan_perlu_cocok }}</span>
+        </a>
+        <a class="security-side-link" href="{% url 'daftar_klaim_security' %}">
+            <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Verifikasi Klaim
+            <span>{{ klaim_perlu_verifikasi }}</span>
+        </a>
+        <a class="security-side-link" href="{% url 'daftar_barang_security' %}">
+            <svg viewBox="0 0 24 24"><path d="M4 8h16l-1 12H5L4 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+            Barang Temuan
+            <span>{{ barang_tersimpan }}</span>
+        </a>
+        <a class="security-side-link" href="{% url 'barang_dikembalikan_security' %}">
+            <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Dikembalikan
+            <span>{{ barang_dikembalikan_total }}</span>
+        </a>
         <div class="security-side-divider"></div>
-        <p class="security-side-label">AKSI CEPAT</p>
-        <a class="security-side-link" href="{% url 'catat_barang' %}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Catat barang temuan</a>
-        <a class="security-side-link" href="{% url 'daftar_klaim_security' %}"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/></svg>Cek klaim masuk</a>
-        <a class="security-side-link" href="{% url 'pencarian_pencocokan' %}"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Cari &amp; cocokkan</a>
+        <a class="btn btn-primary btn-full btn-sm" href="{% url 'catat_barang' %}">
+            <span aria-hidden="true">＋</span> Catat Temuan
+        </a>
     </aside>
 
     <div class="security-dashboard-main">
         <div class="security-dashboard-heading">
-            <div><p class="dashboard-eyebrow">OPERASIONAL · POS KAMPUS</p><h1>Ringkasan barang temuan</h1><p class="dashboard-subtitle">Pantau barang masuk, klaim, dan tindak lanjut laporan mahasiswa secara real-time.</p></div>
-            <div class="dashboard-heading-actions">
-                <div class="realtime-sync-pill">
-                    <span class="live-clock-dot" aria-hidden="true"></span>
-                    <span data-dashboard-sync>Live · Terakhir sinkron {{ waktu_server_label }}</span>
-                    <button type="button" class="realtime-refresh-btn" data-dashboard-refresh>Segarkan</button>
-                </div>
-                <a class="dashboard-primary" href="{% url 'catat_barang' %}"><span aria-hidden="true">＋</span> Catat barang temuan</a>
+            <div>
+                <p class="dashboard-eyebrow">OPERASIONAL &middot; POS SECURITY</p>
+                <h1>Meja Kerja Security</h1>
+                <p class="dashboard-subtitle">Fokus pada laporan masuk, pencocokan barang, dan verifikasi klaim hari ini.</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a class="btn btn-outline btn-sm" href="{% url 'pencarian_pencocokan' %}">Cari &amp; Cocokkan</a>
+                <a class="dashboard-primary" href="{% url 'catat_barang' %}"><span aria-hidden="true">＋</span> Catat Barang Temuan</a>
             </div>
         </div>
 
-        <div class="alert alert-info realtime-live-notice" data-dashboard-live-alert hidden role="status" aria-live="polite">
-            Ada pembaruan data operasional terbaru (laporan masuk / klaim / barang temuan). Muat ulang halaman bila ingin melihat daftar terbaru.
-        </div>
-
-        <section class="security-metrics" aria-label="Ringkasan status">
-            <article class="security-metric"><div class="security-metric-label">Tersimpan<span class="security-metric-icon"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1 12H5L4 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span></div><strong data-metric="barang_tersimpan">{{ barang_tersimpan }}</strong><small>Barang di pos Security</small></article>
-            <article class="security-metric"><div class="security-metric-label">Laporan baru<span class="security-metric-icon"><svg viewBox="0 0 24 24"><path d="M5 4h14v17H5zM8 8h8M8 12h8M8 16h5"/></svg></span></div><strong data-metric="laporan_baru">{{ laporan_baru }}</strong><small>Menunggu peninjauan</small></article>
-            <article class="security-metric"><div class="security-metric-label">Status cocok<span class="security-metric-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></span></div><strong data-metric="laporan_cocok">{{ laporan_cocok }}</strong><small>Laporan ditandai cocok</small></article>
-            <article class="security-metric"><div class="security-metric-label">Diserahkan bulan ini<span class="security-metric-icon"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span></div><strong>{{ barang_diserahkan_bulan_ini }}</strong><small>Barang ditindaklanjuti</small></article>
+        <section class="security-metrics" aria-label="Ringkasan operasional">
+            <a class="security-metric security-metric-link" href="{% url 'daftar_laporan_security' %}?status=diajukan">
+                <div class="security-metric-label">Laporan Baru<span class="security-metric-icon"><svg viewBox="0 0 24 24"><path d="M5 4h14v17H5zM8 8h8M8 12h8M8 16h5"/></svg></span></div>
+                <strong>{{ laporan_baru }}</strong>
+                <small>Menunggu ditinjau &rarr;</small>
+            </a>
+            <a class="security-metric security-metric-link" href="{% url 'daftar_klaim_security' %}?status=diajukan">
+                <div class="security-metric-label">Klaim Verifikasi<span class="security-metric-icon"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span></div>
+                <strong>{{ klaim_perlu_verifikasi }}</strong>
+                <small>{% if klaim_siap_serah %}{{ klaim_siap_serah }} siap serah terima{% else %}Perlu diperiksa &rarr;{% endif %}</small>
+            </a>
+            <a class="security-metric security-metric-link" href="{% url 'daftar_barang_security' %}?status=tersimpan">
+                <div class="security-metric-label">Tersimpan di Pos<span class="security-metric-icon"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1 12H5L4 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span></div>
+                <strong>{{ barang_tersimpan }}</strong>
+                <small>Dari {{ barang_total }} total temuan &rarr;</small>
+            </a>
+            <a class="security-metric security-metric-link" href="{% url 'barang_dikembalikan_security' %}">
+                <div class="security-metric-label">Selesai Bulan Ini<span class="security-metric-icon"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span></div>
+                <strong>{{ barang_diserahkan_bulan_ini }}</strong>
+                <small>Total dikembalikan: {{ barang_dikembalikan_total }} &rarr;</small>
+            </a>
         </section>
+
+        <div class="security-queue-grid">
+            <section class="dashboard-panel" aria-labelledby="antrean-laporan-heading">
+                <div class="dashboard-panel-head">
+                    <div><h2 id="antrean-laporan-heading">Antrean Laporan Masuk</h2><p>Klik laporan untuk mencocokkan atau memproses.</p></div>
+                    <a class="dashboard-text-link" href="{% url 'daftar_laporan_security' %}?status=aktif">Semua &rarr;</a>
+                </div>
+                {% if laporan %}
+                    <div class="security-recent-list">
+                        {% for item in laporan %}
+                            <a class="security-queue-row" href="{% url 'detail_pencocokan' item.pk %}">
+                                <div class="security-queue-main">
+                                    <strong>{{ item.nama_barang }}</strong>
+                                    <small>{{ item.pelapor.nama }} &middot; {{ item.lokasi }} &middot; {{ item.tanggal_kehilangan|date:"j M Y" }}</small>
+                                </div>
+                                <span class="dashboard-status status-{{ item.status }}">{{ item.get_status_display }}</span>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="security-recent-empty">Tidak ada laporan aktif yang menunggu tindakan.</div>
+                {% endif %}
+            </section>
+
+            <section class="dashboard-panel" aria-labelledby="antrean-klaim-heading">
+                <div class="dashboard-panel-head">
+                    <div><h2 id="antrean-klaim-heading">Antrean Klaim &amp; Serah Terima</h2><p>Klaim menunggu verifikasi atau siap diserahkan.</p></div>
+                    <a class="dashboard-text-link" href="{% url 'daftar_klaim_security' %}">Semua &rarr;</a>
+                </div>
+                {% if klaim_antre %}
+                    <div class="security-recent-list">
+                        {% for klaim in klaim_antre %}
+                            <a class="security-queue-row" href="{% url 'detail_klaim_security' klaim.pk %}">
+                                <div class="security-queue-main">
+                                    <strong>{{ klaim.barang.nama_barang }}</strong>
+                                    <small>{{ klaim.pemohon.nama }} ({{ klaim.pemohon.nim }}) &middot; {{ klaim.dibuat_pada|date:"j M Y" }}</small>
+                                </div>
+                                <span class="dashboard-status status-{{ klaim.status }}">{{ klaim.get_status_display }}</span>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="security-recent-empty">Belum ada klaim yang menunggu verifikasi saat ini.</div>
+                {% endif %}
+            </section>
+        </div>
 
         <section class="dashboard-panel security-items-panel" aria-labelledby="temuan-heading">
-            <div class="dashboard-panel-head"><div><h2 id="temuan-heading">Barang temuan terbaru</h2><p>Data operasional yang dicatat oleh Security.</p></div><a class="dashboard-text-link" href="{% url 'daftar_barang_security' %}">Lihat semua <span aria-hidden="true">→</span></a></div>
+            <div class="dashboard-panel-head">
+                <div><h2 id="temuan-heading">Barang Temuan Terbaru</h2><p>Inventaris barang yang diamankan di Pos Security.</p></div>
+                <a class="dashboard-text-link" href="{% url 'daftar_barang_security' %}">Lihat semua &rarr;</a>
+            </div>
             {% if barang_temuan %}
-            <div class="security-table-wrap"><table class="security-dashboard-table"><thead><tr><th>Barang</th><th>Ditemukan</th><th>Penemu</th><th>Disimpan di</th><th>Status</th><th><span class="visually-hidden">Aksi</span></th></tr></thead><tbody>
-                {% for barang in barang_temuan %}<tr>
-                    <td><div class="security-table-item"><span class="security-table-icon" aria-hidden="true">{{ barang.nama_barang|slice:":1"|upper }}</span><span>{{ barang.nama_barang }}<small>{{ barang.get_jenis_display }}</small></span></div></td>
-                    <td>{{ barang.tanggal_ditemukan|date:"j M Y" }}</td>
-                    <td>{{ barang.nama_penemu }}</td>
-                    <td>{{ barang.lokasi_penyimpanan }}</td>
-                    <td><span class="dashboard-status status-{{ barang.status }}">{{ barang.get_status_display }}</span></td>
-                    <td><a class="security-table-action" href="{% url 'ubah_barang' barang.pk %}">Ubah</a></td>
-                </tr>{% endfor %}
-            </tbody></table></div>
-            {% else %}<div class="dashboard-empty security-empty"><span class="dashboard-empty-mark" aria-hidden="true">⌕</span><h3>Belum ada barang temuan</h3><p>Barang yang dicatat akan tampil di daftar operasional ini.</p><a class="dashboard-primary" href="{% url 'catat_barang' %}">Catat barang temuan</a></div>{% endif %}
-            <div class="dashboard-panel-foot"><span>Menampilkan {{ barang_temuan|length }} dari {{ barang_total }} barang temuan</span><a class="dashboard-text-link" href="{% url 'daftar_barang_security' %}">Buka daftar barang <span aria-hidden="true">→</span></a></div>
+                <div class="security-table-wrap">
+                    <table class="security-dashboard-table">
+                        <thead><tr><th>Barang</th><th>Ditemukan</th><th>Lokasi Simpan</th><th>Status</th><th><span class="visually-hidden">Aksi</span></th></tr></thead>
+                        <tbody>
+                            {% for barang in barang_temuan %}
+                                <tr>
+                                    <td><div class="security-table-item"><span class="security-table-icon" aria-hidden="true">{{ barang.nama_barang|slice:":1"|upper }}</span><span>{{ barang.nama_barang }}<small>{{ barang.get_jenis_display }} &middot; Penemu: {{ barang.nama_penemu }}</small></span></div></td>
+                                    <td>{{ barang.tanggal_ditemukan|date:"j M Y" }}</td>
+                                    <td>{{ barang.lokasi_penyimpanan }}</td>
+                                    <td><span class="dashboard-status status-{{ barang.status }}">{{ barang.get_status_display }}</span></td>
+                                    <td style="text-align:right;"><a class="security-table-action" href="{% url 'ubah_barang' barang.pk %}">Ubah</a></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="dashboard-empty">
+                    <span class="dashboard-empty-mark" aria-hidden="true">⌕</span>
+                    <h3>Belum ada barang temuan</h3>
+                    <p>Catat barang yang diserahkan ke Pos Security agar mudah dicocokkan dengan laporan mahasiswa.</p>
+                    <a class="dashboard-primary" href="{% url 'catat_barang' %}">Catat Barang Temuan</a>
+                </div>
+            {% endif %}
+            <div class="dashboard-panel-foot">
+                <span>Menampilkan {{ barang_temuan|length }} dari {{ barang_total }} barang temuan</span>
+                <a class="dashboard-text-link" href="{% url 'daftar_barang_security' %}">Kelola semua barang &rarr;</a>
+            </div>
         </section>
-
-        <div class="security-dashboard-bottom">
-            <section class="dashboard-panel">
-                <div class="dashboard-panel-head"><div><h2>Laporan kehilangan terbaru</h2><p>Masuk dari mahasiswa.</p></div><a class="dashboard-text-link" href="{% url 'daftar_laporan_security' %}">Semua <span aria-hidden="true">→</span></a></div>
-                {% if laporan %}<div class="security-recent-list">{% for item in laporan %}<div class="security-recent-row"><div><strong>{{ item.nama_barang }}</strong><small>{{ item.lokasi }} · {{ item.tanggal_kehilangan|date:"j M Y" }}</small></div><span class="dashboard-status status-{{ item.status }}">{{ item.get_status_display }}</span></div>{% endfor %}</div>
-                {% else %}<div class="security-recent-empty">Belum ada laporan masuk.</div>{% endif %}
-            </section>
-            <section class="security-operation-note"><p class="dashboard-eyebrow">TINDAK LANJUT</p><h2>Lokasi simpan selalu terbaru</h2><p>Perbarui status dan lokasi penyimpanan dari daftar barang temuan agar tim tetap mendapat informasi yang akurat.</p><a href="{% url 'daftar_barang_security' %}">Kelola barang temuan <span aria-hidden="true">→</span></a></section>
-        </div>
     </div>
 </div>
 {% endblock %}

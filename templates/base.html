@@ -3,32 +3,122 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block judul %}Beranda{% endblock %} - Barang Hilang dan Temuan</title>
+    <title>{% block judul %}Beranda{% endblock %} — Lost &amp; Found Universitas Esa Unggul</title>
+    <link rel="icon" type="image/png" href="{% static 'img/logo-ueu.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
 <body class="{% block kelas_body %}workspace-body{% endblock %}">
-    <header class="topbar">
-        <a class="brand" href="{% url 'beranda' %}"><span class="auth-brand-mark">UE</span><span>LOST &amp; FOUND<small>Universitas Esa Unggul</small></span></a>
-        {% if user.is_authenticated %}
-            <div class="user">
-                <a class="workspace-home" href="{% url 'dasbor' %}">Dasbor</a>
-                {% if user.is_mahasiswa %}<a class="workspace-home" href="{% url 'buat_laporan' %}">Buat laporan</a><a class="workspace-home" href="{% url 'daftar_klaim_mahasiswa' %}">Klaim</a>{% endif %}
-                {% if user.is_security %}<a class="workspace-home" href="{% url 'daftar_laporan_security' %}">Laporan</a><a class="workspace-home" href="{% url 'pencarian_pencocokan' %}">Pencocokan</a><a class="workspace-home" href="{% url 'daftar_klaim_security' %}">Klaim</a><a class="workspace-home" href="{% url 'barang_dikembalikan_security' %}">Barang dikembalikan</a><a class="workspace-home" href="{% url 'daftar_barang_security' %}">Barang temuan</a>{% endif %}
-                <span class="live-clock-pill" data-realtime-clock data-server-time="{{ waktu_server_iso }}" title="Waktu Kampus Real-Time (WIB)">
-                    <span class="live-clock-dot" aria-hidden="true"></span>
-                    <span data-clock-date>{{ waktu_server_label|slice:":19" }}</span>
-                    <strong data-clock-time>{{ waktu_server_label|slice:"22:" }}</strong>
+    <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+    <header class="site-header">
+        <div class="ueu-accent-bar" aria-hidden="true"></div>
+        <div class="topbar-inner">
+            <a class="ueu-logo-group" href="{% url 'beranda' %}" aria-label="Beranda Lost & Found Universitas Esa Unggul">
+                <span class="ueu-logo-frame">
+                    <img class="ueu-logo-img" src="{% static 'img/logo-ueu.png' %}" alt="Logo Universitas Esa Unggul" onerror="this.parentElement.classList.add('is-fallback')">
+                    <span class="ueu-logo-fallback" aria-hidden="true">UEU</span>
                 </span>
-                <span class="user-nama">{{ user.nama }} <small>({{ user.get_role_display }})</small></span>
-                <form method="post" action="{% url 'logout' %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-ghost">Keluar</button>
-                </form>
+                <span class="ueu-logo-divider" aria-hidden="true"></span>
+                <span class="ueu-brand-text">
+                    <strong>LOST &amp; FOUND</strong>
+                    <small>Sistem Informasi Barang Hilang &amp; Temuan</small>
+                </span>
+            </a>
+
+            {% if user.is_authenticated %}
+                {% with url_name=request.resolver_match.url_name %}
+                <nav class="nav-links" aria-label="Navigasi utama">
+                    <a href="{% url 'dasbor' %}" class="{% if url_name == 'dasbor_mahasiswa' or url_name == 'dasbor_security' %}is-active{% endif %}">Dasbor</a>
+                    {% if user.is_mahasiswa %}
+                        <a href="{% url 'buat_laporan' %}" class="{% if url_name == 'buat_laporan' or url_name == 'laporan_berhasil' %}is-active{% endif %}">Lapor Hilang</a>
+                        <a href="{% url 'daftar_klaim_mahasiswa' %}" class="{% if url_name == 'daftar_klaim_mahasiswa' or url_name == 'detail_klaim_mahasiswa' %}is-active{% endif %}">Klaim Saya</a>
+                    {% endif %}
+                    {% if user.is_security %}
+                        <a href="{% url 'daftar_laporan_security' %}" class="{% if url_name == 'daftar_laporan_security' %}is-active{% endif %}">Laporan</a>
+                        <a href="{% url 'daftar_barang_security' %}" class="{% if url_name == 'daftar_barang_security' or url_name == 'catat_barang' or url_name == 'ubah_barang' %}is-active{% endif %}">Temuan</a>
+                        <a href="{% url 'pencarian_pencocokan' %}" class="{% if url_name == 'pencarian_pencocokan' or url_name == 'detail_pencocokan' %}is-active{% endif %}">Pencocokan</a>
+                        <a href="{% url 'daftar_klaim_security' %}" class="{% if url_name == 'daftar_klaim_security' or url_name == 'detail_klaim_security' %}is-active{% endif %}">Klaim</a>
+                        <a href="{% url 'barang_dikembalikan_security' %}" class="{% if url_name == 'barang_dikembalikan_security' %}is-active{% endif %}">Selesai</a>
+                    {% endif %}
+                </nav>
+                {% endwith %}
+            {% endif %}
+
+            <div class="nav-right">
+                <span class="live-clock-pill wib-clock-desktop" data-realtime-clock data-server-time="{{ waktu_server_iso }}" title="Waktu Kampus Real-Time (WIB)">
+                    <span class="live-clock-dot" aria-hidden="true"></span>
+                    <span data-clock-date></span>
+                    <strong data-clock-time>{{ waktu_server_label|default:"WIB" }}</strong>
+                </span>
+
+                {% if user.is_authenticated %}
+                    <details class="user-menu">
+                        <summary aria-label="Menu profil {{ user.nama }}">
+                            <span class="user-avatar" aria-hidden="true">{{ user.nama|slice:":2"|upper }}</span>
+                            <span class="user-summary-text">
+                                <strong>{{ user.nama }}</strong>
+                                <small>{{ user.get_role_display }}</small>
+                            </span>
+                            <svg class="user-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </summary>
+                        <div class="user-dropdown" role="menu">
+                            <div class="user-dropdown-meta">
+                                <strong>{{ user.nama }}</strong>
+                                <small>{{ user.get_role_display }}{% if user.nim %} &middot; {{ user.nim }}{% endif %}</small>
+                            </div>
+                            <a class="user-dropdown-link" href="{% url 'dasbor' %}" role="menuitem">Dasbor</a>
+                            {% if user.is_mahasiswa %}
+                                <a class="user-dropdown-link" href="{% url 'buat_laporan' %}" role="menuitem">Buat Laporan</a>
+                                <a class="user-dropdown-link" href="{% url 'daftar_klaim_mahasiswa' %}" role="menuitem">Klaim Saya</a>
+                            {% endif %}
+                            {% if user.is_security %}
+                                <a class="user-dropdown-link" href="{% url 'catat_barang' %}" role="menuitem">Catat Barang Temuan</a>
+                            {% endif %}
+                            <form method="post" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="user-dropdown-link user-dropdown-link--danger" role="menuitem">Keluar</button>
+                            </form>
+                        </div>
+                    </details>
+
+                    <button class="menu-toggle" id="globalMenuBtn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="globalMobileMenu">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                {% else %}
+                    <a class="btn btn-primary btn-sm" href="{% url 'login' %}">Masuk</a>
+                {% endif %}
             </div>
+        </div>
+
+        {% if user.is_authenticated %}
+            <nav class="mobile-menu" id="globalMobileMenu" aria-label="Navigasi mobile" hidden>
+                <a href="{% url 'dasbor' %}">Dasbor</a>
+                {% if user.is_mahasiswa %}
+                    <a href="{% url 'buat_laporan' %}">Lapor Kehilangan</a>
+                    <a href="{% url 'daftar_klaim_mahasiswa' %}">Klaim Saya</a>
+                {% endif %}
+                {% if user.is_security %}
+                    <a href="{% url 'daftar_laporan_security' %}">Laporan Masuk</a>
+                    <a href="{% url 'daftar_barang_security' %}">Barang Temuan</a>
+                    <a href="{% url 'pencarian_pencocokan' %}">Pencocokan</a>
+                    <a href="{% url 'daftar_klaim_security' %}">Verifikasi Klaim</a>
+                    <a href="{% url 'barang_dikembalikan_security' %}">Barang Dikembalikan</a>
+                    <a href="{% url 'catat_barang' %}">Catat Barang Temuan</a>
+                {% endif %}
+                <div class="mobile-actions">
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline">Keluar ({{ user.nama }})</button>
+                    </form>
+                </div>
+            </nav>
         {% endif %}
     </header>
 
-    <main class="container">
+    <main id="main-content" class="container">
         {% if messages %}
             <div class="site-messages" aria-live="polite">
                 {% for pesan in messages %}
@@ -39,7 +129,69 @@
         {% block konten %}{% endblock %}
     </main>
 
-    <footer class="footer">Kelompok 6 &middot; Universitas Esa Unggul</footer>
+    <footer class="site-footer">
+        <div class="landing-wrap footer-grid">
+            <div>
+                <a class="ueu-logo-group ueu-logo-group--light" href="{% url 'beranda' %}">
+                    <span class="ueu-logo-frame">
+                        <img class="ueu-logo-img" src="{% static 'img/logo-ueu.png' %}" alt="Logo Universitas Esa Unggul" onerror="this.parentElement.classList.add('is-fallback')">
+                        <span class="ueu-logo-fallback" aria-hidden="true">UEU</span>
+                    </span>
+                    <span class="ueu-logo-divider" aria-hidden="true"></span>
+                    <span class="ueu-brand-text">
+                        <strong>LOST &amp; FOUND</strong>
+                        <small>Universitas Esa Unggul</small>
+                    </span>
+                </a>
+                <p>Sistem Informasi Pengelolaan Barang Hilang dan Temuan resmi untuk mendukung keamanan, ketertiban, dan transparansi layanan civitas akademika Universitas Esa Unggul.</p>
+            </div>
+            <div class="footer-col">
+                <strong>Tautan Cepat</strong>
+                <a href="{% url 'beranda' %}">Beranda</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dasbor' %}">Dasbor</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Masuk Akun Kampus</a>
+                {% endif %}
+                <a href="{% url 'beranda' %}#cara-kerja">Alur Layanan</a>
+                <a href="{% url 'beranda' %}#faq">FAQ</a>
+            </div>
+            <div class="footer-col">
+                <strong>Pos Security Kampus</strong>
+                <div class="footer-info-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <span>Pos Utama Security &amp; Gedung Utama Lt. 1<br>Universitas Esa Unggul</span>
+                </div>
+                <div class="footer-info-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>Jam Operasional: 07.00 – 21.00 WIB</span>
+                </div>
+            </div>
+        </div>
+        <div class="landing-wrap footer-bottom">
+            <span>&copy; 2026 Universitas Esa Unggul &middot; Kelompok 6 Pengembangan Perangkat Lunak</span>
+            <span>Layanan Resmi Kampus</span>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            const menuBtn = document.getElementById('globalMenuBtn');
+            const mobileMenu = document.getElementById('globalMobileMenu');
+            if (menuBtn && mobileMenu) {
+                menuBtn.addEventListener('click', function () {
+                    const isOpen = menuBtn.getAttribute('aria-expanded') === 'true';
+                    menuBtn.setAttribute('aria-expanded', String(!isOpen));
+                    mobileMenu.hidden = isOpen;
+                });
+            }
+            document.addEventListener('click', function (e) {
+                document.querySelectorAll('details.user-menu[open]').forEach(function (menu) {
+                    if (!menu.contains(e.target)) menu.removeAttribute('open');
+                });
+            });
+        })();
+    </script>
     <script src="{% static 'js/realtime-app.js' %}" defer></script>
 </body>
 </html>

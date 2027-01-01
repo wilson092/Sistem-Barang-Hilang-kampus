@@ -1,48 +1,77 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block judul %}Masuk{% endblock %}
 {% block kelas_body %}auth-body{% endblock %}
 
 {% block konten %}
-<section class="auth-card auth-login-card">
-    <a class="auth-back-link" href="{% url 'beranda' %}">← Kembali ke beranda</a>
-    <div class="auth-heading">
-        <span class="auth-symbol" aria-hidden="true">↗</span>
-        <p class="auth-kicker">Selamat datang kembali</p>
-        <h1>Masuk ke akun Anda</h1>
-        <p>Pantau laporan kehilangan, pencocokan barang, dan klaim secara real-time.</p>
-    </div>
+<div class="auth-shell">
+    <aside class="auth-brand-panel" aria-label="Identitas Universitas Esa Unggul">
+        <div class="ueu-logo-group ueu-logo-group--light">
+            <span class="ueu-logo-frame">
+                <img class="ueu-logo-img" src="{% static 'img/logo-ueu.png' %}" alt="Logo Universitas Esa Unggul" onerror="this.parentElement.classList.add('is-fallback')">
+                <span class="ueu-logo-fallback" aria-hidden="true">UEU</span>
+            </span>
+            <span class="ueu-logo-divider" aria-hidden="true"></span>
+            <span class="ueu-brand-text">
+                <strong>LOST &amp; FOUND</strong>
+                <small>Universitas Esa Unggul</small>
+            </span>
+        </div>
 
-    {% if form.non_field_errors %}
-        <div class="alert alert-error" role="alert">{{ form.non_field_errors.0 }}</div>
-    {% endif %}
+        <div class="auth-brand-copy">
+            <span style="display:inline-block;padding:4px 10px;border-radius:9999px;background:rgba(255,255,255,0.12);font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">Layanan Resmi Kampus</span>
+            <h2>Sistem Informasi Barang Hilang &amp; Temuan</h2>
+            <p>Pantau laporan kehilangan, pencocokan barang, dan verifikasi klaim secara real-time bersama Pos Security Universitas Esa Unggul.</p>
+        </div>
 
-    <form method="post" class="auth-form" novalidate>
-        {% csrf_token %}
-        <label for="{{ form.nim.id_for_label }}">NIM</label>
-        {{ form.nim }}
-        {% for error in form.nim.errors %}<div class="auth-field-error">{{ error }}</div>{% endfor %}
+        <ul class="auth-brand-points">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Login cepat dengan Google Kampus</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Timeline prosedur real-time</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Data sensitif &amp; kontak terlindungi</li>
+        </ul>
+    </aside>
 
-        <label for="{{ form.password.id_for_label }}">Kata sandi</label>
-        {{ form.password }}
-        {% for error in form.password.errors %}<div class="auth-field-error">{{ error }}</div>{% endfor %}
+    <section class="auth-card auth-login-card">
+        <a class="auth-back-link" href="{% url 'beranda' %}">&larr; Kembali ke beranda</a>
+        <div class="auth-heading">
+            <p class="auth-kicker">Autentikasi Akun</p>
+            <h1>Masuk ke Akun Anda</h1>
+            <p>Mahasiswa disarankan masuk menggunakan Google Kampus.</p>
+        </div>
 
-        <button type="submit" class="btn auth-submit">Masuk <span aria-hidden="true">→</span></button>
-    </form>
-
-    <div class="auth-divider" role="separator"><span>atau</span></div>
-
-    <div class="auth-oauth-box">
-        <a class="auth-google-btn" href="{% url 'google_login' %}">
-            <svg class="auth-google-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.26-.96 2.33-2.04 3.04l3.3 2.56c1.92-1.77 3.04-4.38 3.04-7.49 0-.72-.06-1.41-.19-2.01H12z"/>
-                <path fill="#4285F4" d="M12 22c2.75 0 5.06-.91 6.75-2.46l-3.3-2.56c-.91.61-2.08.98-3.45.98-2.65 0-4.9-1.79-5.7-4.2H2.89v2.64A10 10 0 0 0 12 22z"/>
-                <path fill="#FBBC05" d="M6.3 13.76a6 6 0 0 1 0-3.52V7.6H2.89a10 10 0 0 0 0 8.8l3.41-2.64z"/>
-                <path fill="#34A853" d="M12 6.04c1.5 0 2.84.52 3.9 1.53l2.92-2.92C17.05 2.99 14.74 2 12 2a10 10 0 0 0-9.11 5.6l3.41 2.64c.8-2.41 3.05-4.2 5.7-4.2z"/>
+        <a class="btn-google" href="{% url 'google_login' %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
             </svg>
-            <span>Masuk dengan Google</span>
+            Masuk dengan Google Kampus
         </a>
-        <p class="auth-oauth-note">Khusus akun kampus <strong>@esaunggul.ac.id</strong> atau <strong>@student.esaunggul.ac.id</strong></p>
-    </div>
-</section>
+
+        <div class="auth-divider">atau masuk dengan NIM / Petugas</div>
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-error" role="alert">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+
+        <form method="post" class="auth-form" novalidate>
+            {% csrf_token %}
+            <label for="{{ form.nim.id_for_label }}">NIM / ID Petugas</label>
+            {{ form.nim }}
+            {% for error in form.nim.errors %}<div class="auth-field-error">{{ error }}</div>{% endfor %}
+
+            <label for="{{ form.password.id_for_label }}">Kata Sandi</label>
+            {{ form.password }}
+            {% for error in form.password.errors %}<div class="auth-field-error">{{ error }}</div>{% endfor %}
+
+            <button type="submit" class="auth-submit">Masuk <span aria-hidden="true">&rarr;</span></button>
+        </form>
+
+        <div class="auth-helper-links">
+            <span>Khusus <strong>@esaunggul.ac.id</strong> / <strong>@student.esaunggul.ac.id</strong></span>
+        </div>
+    </section>
+</div>
 {% endblock %}

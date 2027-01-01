@@ -4,20 +4,25 @@
 {% block kelas_body %}auth-body{% endblock %}
 
 {% block konten %}
-<section class="auth-card">
-    <a class="auth-back-link" href="{% url 'login' %}">← Kembali ke login</a>
+<section class="auth-card" style="padding-bottom: 32px;">
+    <a class="auth-back-link" href="{% url 'login' %}">&larr; Kembali ke login</a>
     <div class="auth-heading">
-        <p class="auth-kicker">Akun kampus terverifikasi</p>
+        <span class="auth-symbol auth-symbol--orange" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </span>
+        <p class="auth-kicker">Akun Kampus Terverifikasi</p>
         <h1>Lengkapi NIM Anda</h1>
-        <p>Masukkan NIM untuk menyelesaikan pendaftaran akun kampus.</p>
+        <p>Masukkan NIM Universitas Esa Unggul untuk menyelesaikan pendaftaran akun Google kampus Anda.</p>
     </div>
+
     {% if form.non_field_errors %}<div class="alert alert-error" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+
     <form method="post" class="auth-form" novalidate>
         {% csrf_token %}
         <label for="{{ form.nim.id_for_label }}">NIM</label>
         {{ form.nim }}
         {% for error in form.nim.errors %}<div class="auth-field-error">{{ error }}</div>{% endfor %}
-        <button type="submit" class="btn auth-submit">Selesaikan pendaftaran</button>
+        <button type="submit" class="auth-submit">Selesaikan Pendaftaran <span aria-hidden="true">&rarr;</span></button>
     </form>
 </section>
 {% endblock %}
